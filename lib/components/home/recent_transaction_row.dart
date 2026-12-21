@@ -13,11 +13,22 @@ class RecentTransactionRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final (label, color) = switch (transaction.type) {
-      TransactionType.debt => ('دين', AppColors.debtAmount),
-      TransactionType.payment => ('دفعة', AppColors.payment),
-      TransactionType.paid => ('مدفوع', AppColors.paid),
-    };
+    String label;
+    Color color;
+    switch (transaction.type) {
+      case TransactionType.debt:
+        label = 'دين';
+        color = AppColors.debtAmount;
+        break;
+      case TransactionType.payment:
+        label = 'دفعة';
+        color = AppColors.payment;
+        break;
+      case TransactionType.paid:
+        label = 'مدفوع';
+        color = AppColors.paid;
+        break;
+    }
 
     return Row(
       children: [

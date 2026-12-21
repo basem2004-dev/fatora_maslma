@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../core/theme/app_spacing.dart';
+
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../models/transaction_type.dart';
@@ -27,19 +29,26 @@ class TransactionTypeButton extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     final isShortcut = isSelected == null;
     final highlighted = isSelected ?? true;
-    final (label, accent, background) = switch (type) {
-      TransactionType.debt => ('دين', AppColors.debt, AppColors.debtContainer),
-      TransactionType.payment => (
-        'دفعة',
-        AppColors.payment,
-        AppColors.paymentContainer,
-      ),
-      TransactionType.paid => (
-        isShortcut ? 'مدفوع' : 'شراء مدفوع',
-        AppColors.paid,
-        AppColors.paidContainer,
-      ),
-    };
+    String label;
+    Color accent;
+    Color background;
+    switch (type) {
+      case TransactionType.debt:
+        label = 'دين';
+        accent = AppColors.debt;
+        background = AppColors.debtContainer;
+        break;
+      case TransactionType.payment:
+        label = 'دفعة';
+        accent = AppColors.payment;
+        background = AppColors.paymentContainer;
+        break;
+      case TransactionType.paid:
+        label = isShortcut ? 'مدفوع' : 'شراء مدفوع';
+        accent = AppColors.paid;
+        background = AppColors.paidContainer;
+        break;
+    }
 
     final border = colors.brightness == Brightness.dark
         ? BorderSide.none
@@ -60,7 +69,7 @@ class TransactionTypeButton extends StatelessWidget {
       child: OutlinedButton(
         onPressed: onPressed,
         style: OutlinedButton.styleFrom(
-          minimumSize: const Size(0, 61),
+          minimumSize: const Size(0, AppSpacing.controlHeight),
           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
           textStyle: AppTextStyles.transactionType,
           backgroundColor: highlighted ? background : colors.surface,

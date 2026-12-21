@@ -20,19 +20,26 @@ class TransactionCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    final (label, sign, color) = switch (transaction.type) {
-      TransactionType.debt => ('دين', '+', AppColors.debt),
-      TransactionType.payment => (
-        'دفعة',
-        '-',
-        isDark ? AppColors.darkHelperText : AppColors.payment,
-      ),
-      TransactionType.paid => (
-        'مدفوع',
-        '',
-        isDark ? AppColors.paidContainer : AppColors.paid,
-      ),
-    };
+    String label;
+    String sign;
+    Color color;
+    switch (transaction.type) {
+      case TransactionType.debt:
+        label = 'دين';
+        sign = '+';
+        color = AppColors.debt;
+        break;
+      case TransactionType.payment:
+        label = 'دفعة';
+        sign = '-';
+        color = isDark ? AppColors.darkHelperText : AppColors.payment;
+        break;
+      case TransactionType.paid:
+        label = 'مدفوع';
+        sign = '';
+        color = isDark ? AppColors.paidContainer : AppColors.paid;
+        break;
+    }
     final amount = transaction.amount;
     final style = AppTextStyles.transactionType.copyWith(color: color);
     final caption = theme.textTheme.bodySmall;

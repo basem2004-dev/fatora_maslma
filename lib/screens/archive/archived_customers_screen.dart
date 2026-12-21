@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../core/theme/app_spacing.dart';
+
 import '../../components/common/empty_state.dart';
 import '../../components/customer/archive_notice.dart';
 import '../../components/customer/customer_card.dart';
@@ -34,7 +36,12 @@ class ArchivedCustomersScreen extends StatelessWidget {
       slivers: [
         SliverToBoxAdapter(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(34, 32, 34, 20),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.pageHorizontal,
+              32,
+              AppSpacing.pageHorizontal,
+              20,
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -51,7 +58,12 @@ class ArchivedCustomersScreen extends StatelessWidget {
           ),
         ),
         SliverPadding(
-          padding: const EdgeInsets.fromLTRB(34, 0, 34, 24),
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.pageHorizontal,
+            0,
+            AppSpacing.pageHorizontal,
+            24,
+          ),
           sliver: SliverList.separated(
             itemCount: customers.length,
             separatorBuilder: (_, _) => const SizedBox(height: 20),

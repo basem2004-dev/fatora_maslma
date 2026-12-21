@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../core/theme/app_spacing.dart';
+
 import '../../components/customer/customer_form.dart';
 import '../../models/customer_model.dart';
 
@@ -13,7 +15,7 @@ class EditCustomerScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: const Text('تعديل العميل'),
-        toolbarHeight: 72,
+        toolbarHeight: AppSpacing.appBarHeight,
         titleSpacing: 0,
       ),
       body: CustomerForm(

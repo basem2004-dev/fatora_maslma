@@ -4,7 +4,7 @@ import '../../models/transaction_model.dart';
 import '../../models/transaction_type.dart';
 
 // أمثلة ثابتة لعرض حالات الواجهة، ولا تتغير الأرصدة عند تجربة النماذج.
-abstract final class PreviewData {
+class PreviewData {
   static const totalDebt = '445';
 
   static const recentTransactions = [

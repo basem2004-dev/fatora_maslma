@@ -13,4 +13,9 @@ class VoiceTransaction {
   final String amount;
 }
 
-typedef VoiceResult = ({VoiceTransaction draft, bool confirmed});
+class VoiceResult {
+  const VoiceResult({required this.draft, required this.confirmed});
+
+  final VoiceTransaction draft;
+  final bool confirmed;
+}

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../core/theme/app_spacing.dart';
+
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../models/transaction_type.dart';
@@ -20,18 +22,27 @@ class TransactionBalancePreview extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final isDark = colors.brightness == Brightness.dark;
-    final amountColor = switch (type) {
-      TransactionType.debt => AppColors.debtAmount,
-      TransactionType.payment => colors.onPrimaryContainer,
-      TransactionType.paid => isDark ? AppColors.paidContainer : AppColors.paid,
-    };
+    Color amountColor;
+    switch (type) {
+      case TransactionType.debt:
+        amountColor = AppColors.debtAmount;
+        break;
+      case TransactionType.payment:
+        amountColor = colors.onPrimaryContainer;
+        break;
+      case TransactionType.paid:
+        amountColor = isDark ? AppColors.paidContainer : AppColors.paid;
+        break;
+    }
 
     return ValueListenableBuilder<TextEditingValue>(
       valueListenable: amountController,
       builder: (context, value, _) {
         if (value.text.isEmpty) return const SizedBox.shrink();
         return Container(
-          constraints: const BoxConstraints(minHeight: 61),
+          constraints: const BoxConstraints(
+            minHeight: AppSpacing.controlHeight,
+          ),
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
           decoration: BoxDecoration(
             color: colors.primaryContainer,

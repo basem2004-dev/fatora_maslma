@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../core/theme/app_spacing.dart';
+
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../models/customer_model.dart';
@@ -36,7 +38,12 @@ class _CustomerPickerSheetState extends State<CustomerPickerSheet> {
             slivers: [
               SliverToBoxAdapter(
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(34, 16, 34, 4),
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.pageHorizontal,
+                    16,
+                    AppSpacing.pageHorizontal,
+                    4,
+                  ),
                   child: Column(
                     children: [
                       Container(

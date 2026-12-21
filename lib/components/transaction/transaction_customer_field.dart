@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../core/theme/app_spacing.dart';
+
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../models/customer_model.dart';
@@ -18,11 +20,19 @@ class TransactionCustomerField extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final selected = customer;
-    final balanceColor = switch (selected?.status) {
-      CustomerStatus.debt => AppColors.debtAmount,
-      CustomerStatus.credit => colors.onPrimaryContainer,
-      _ => colors.onSurface,
-    };
+    Color balanceColor;
+    switch (selected?.status) {
+      case CustomerStatus.debt:
+        balanceColor = AppColors.debtAmount;
+        break;
+      case CustomerStatus.credit:
+        balanceColor = colors.onPrimaryContainer;
+        break;
+      case CustomerStatus.settled:
+      case null:
+        balanceColor = colors.onSurface;
+        break;
+    }
 
     return Semantics(
       button: onTap != null,
@@ -36,7 +46,9 @@ class TransactionCustomerField extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           child: Container(
-            constraints: const BoxConstraints(minHeight: 61),
+            constraints: const BoxConstraints(
+              minHeight: AppSpacing.controlHeight,
+            ),
             padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
             child: Row(
               children: [

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 /// أحجام النصوص وأوزانها ثابتة، ويحدد الثيم ألوانها.
-abstract final class AppTextStyles {
+class AppTextStyles {
   static const String fontFamily = 'Cairo';
 
   // شاشة البداية

@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../../core/theme/app_spacing.dart';
+
 import 'package:flutter/services.dart';
 
 import '../../core/theme/app_text_styles.dart';
@@ -56,7 +59,9 @@ class _TransactionAmountFieldState extends State<TransactionAmountField> {
                   horizontal: 16,
                   vertical: 12,
                 ),
-                constraints: BoxConstraints(minHeight: 61),
+                constraints: BoxConstraints(
+                  minHeight: AppSpacing.controlHeight,
+                ),
               ),
               child: child,
             ),

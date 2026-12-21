@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../core/theme/app_spacing.dart';
+
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
 
@@ -12,7 +14,7 @@ class ArchiveNotice extends StatelessWidget {
   Widget build(BuildContext context) {
     final dark = inDetails && Theme.of(context).brightness == Brightness.dark;
     return Container(
-      constraints: const BoxConstraints(minHeight: 61),
+      constraints: const BoxConstraints(minHeight: AppSpacing.controlHeight),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
         color: dark

@@ -4,6 +4,7 @@ import '../../components/transaction/transaction_command_input.dart';
 import '../../components/transaction/voice_indicator.dart';
 import '../../components/transaction/voice_transaction_review.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../models/customer_model.dart';
 import '../../models/transaction_type.dart';
@@ -46,7 +47,10 @@ class _VoiceTransactionScreenState extends State<VoiceTransactionScreen> {
   }
 
   void _finish({required bool confirmed}) {
-    Navigator.pop<VoiceResult>(context, (draft: _draft, confirmed: confirmed));
+    Navigator.pop<VoiceResult>(
+      context,
+      VoiceResult(draft: _draft, confirmed: confirmed),
+    );
   }
 
   @override
@@ -69,14 +73,19 @@ class _VoiceTransactionScreenState extends State<VoiceTransactionScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('تسجيل بالصوت'),
-        toolbarHeight: 72,
+        toolbarHeight: AppSpacing.appBarHeight,
         titleSpacing: 0,
       ),
       body: SafeArea(
         child: SingleChildScrollView(
           controller: _scroll,
           keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-          padding: EdgeInsets.fromLTRB(34, reviewing ? 64 : 44, 34, 24),
+          padding: EdgeInsets.fromLTRB(
+            AppSpacing.pageHorizontal,
+            reviewing ? 64 : 44,
+            AppSpacing.pageHorizontal,
+            24,
+          ),
           child: reviewing
               ? VoiceTransactionReview(
                   draft: _draft,
@@ -143,7 +152,7 @@ class _VoiceTransactionScreenState extends State<VoiceTransactionScreen> {
                         onPressed: () => _showStage(_Stage.correction),
                         style: FilledButton.styleFrom(
                           backgroundColor: AppColors.stopRecording,
-                          minimumSize: const Size(0, 61),
+                          minimumSize: const Size(0, AppSpacing.controlHeight),
                         ),
                         child: const Text('إيقاف المعاينة'),
                       ),

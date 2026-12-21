@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../core/theme/app_spacing.dart';
+
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../models/customer_model.dart';
@@ -79,9 +81,9 @@ class _CustomerFormState extends State<CustomerForm> {
               hasScrollBody: false,
               child: Padding(
                 padding: EdgeInsets.fromLTRB(
-                  34,
+                  AppSpacing.pageHorizontal,
                   40,
-                  34,
+                  AppSpacing.pageHorizontal,
                   keyboardVisible ? 16 : (editing ? 42 : 112),
                 ),
                 child: Column(

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../core/theme/app_spacing.dart';
+
 import '../../components/common/app_bottom_navigation_bar.dart';
 import '../../components/customer/restore_customer_dialog.dart';
 import '../../models/customer_model.dart';
@@ -169,7 +171,7 @@ class _MainScreenState extends State<MainScreen> {
                 title: Text(
                   _currentIndex == 1 ? 'العملاء' : 'العملاء المؤرشفون',
                 ),
-                toolbarHeight: 72,
+                toolbarHeight: AppSpacing.appBarHeight,
                 titleSpacing: 32,
               ),
         // نحتفظ بحالة كل تبويب عند الانتقال إلى تبويب آخر.

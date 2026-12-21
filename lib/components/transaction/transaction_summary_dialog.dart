@@ -35,14 +35,22 @@ class TransactionSummaryDialog extends StatelessWidget {
     final colors = theme.colorScheme;
     final isDark = theme.brightness == Brightness.dark;
     final date = createdAt?.toLocal();
-    final (label, accent) = switch (type) {
-      TransactionType.debt => ('دين', AppColors.debt),
-      TransactionType.payment => ('دفعة', colors.onPrimaryContainer),
-      TransactionType.paid => (
-        'شراء مدفوع',
-        isDark ? AppColors.paidContainer : AppColors.paid,
-      ),
-    };
+    String label;
+    Color accent;
+    switch (type) {
+      case TransactionType.debt:
+        label = 'دين';
+        accent = AppColors.debt;
+        break;
+      case TransactionType.payment:
+        label = 'دفعة';
+        accent = colors.onPrimaryContainer;
+        break;
+      case TransactionType.paid:
+        label = 'شراء مدفوع';
+        accent = isDark ? AppColors.paidContainer : AppColors.paid;
+        break;
+    }
 
     return Dialog(
       constraints: const BoxConstraints.tightFor(width: 315),

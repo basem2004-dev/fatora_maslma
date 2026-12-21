@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../core/theme/app_spacing.dart';
+
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../models/transaction_type.dart';
@@ -28,14 +30,22 @@ class VoiceTransactionReview extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     final dark = colors.brightness == Brightness.dark;
     final muted = dark ? colors.onSurfaceVariant : AppColors.settledAmount;
-    final (label, accent) = switch (draft.type) {
-      TransactionType.debt => ('دين', AppColors.debt),
-      TransactionType.payment => ('دفعة', colors.onPrimaryContainer),
-      TransactionType.paid => (
-        'شراء مدفوع',
-        dark ? AppColors.paidContainer : AppColors.paid,
-      ),
-    };
+    String label;
+    Color accent;
+    switch (draft.type) {
+      case TransactionType.debt:
+        label = 'دين';
+        accent = AppColors.debt;
+        break;
+      case TransactionType.payment:
+        label = 'دفعة';
+        accent = colors.onPrimaryContainer;
+        break;
+      case TransactionType.paid:
+        label = 'شراء مدفوع';
+        accent = dark ? AppColors.paidContainer : AppColors.paid;
+        break;
+    }
     final decoration = BoxDecoration(
       color: colors.surface,
       borderRadius: BorderRadius.circular(16),
@@ -103,7 +113,9 @@ class VoiceTransactionReview extends StatelessWidget {
         const SizedBox(height: 18),
         FilledButton(
           onPressed: onConfirm,
-          style: FilledButton.styleFrom(minimumSize: const Size(0, 61)),
+          style: FilledButton.styleFrom(
+            minimumSize: const Size(0, AppSpacing.controlHeight),
+          ),
           child: const Text('تأكيد المعاينة'),
         ),
         const SizedBox(height: 16),

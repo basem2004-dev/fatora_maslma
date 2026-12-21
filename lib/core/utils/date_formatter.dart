@@ -1,4 +1,4 @@
-abstract final class DateFormatter {
+class DateFormatter {
   static String dayMonthYear(DateTime date) {
     final local = date.toLocal();
     final day = local.day.toString().padLeft(2, '0');

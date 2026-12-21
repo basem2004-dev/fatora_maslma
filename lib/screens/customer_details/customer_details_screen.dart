@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../core/theme/app_spacing.dart';
+
 import '../../components/customer/archive_customer_dialog.dart';
 import '../../components/customer/archive_notice.dart';
 import '../../components/customer/customer_balance_card.dart';
@@ -51,7 +53,7 @@ class CustomerDetailsScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: const Text('تفاصيل العميل'),
-        toolbarHeight: 72,
+        toolbarHeight: AppSpacing.appBarHeight,
         actions: [
           IconButton(
             tooltip: 'تعديل العميل',
@@ -67,7 +69,12 @@ class CustomerDetailsScreen extends StatelessWidget {
           slivers: [
             SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(34, 36, 34, 28),
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.pageHorizontal,
+                  36,
+                  AppSpacing.pageHorizontal,
+                  28,
+                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
@@ -103,12 +110,15 @@ class CustomerDetailsScreen extends StatelessWidget {
         child: SafeArea(
           top: false,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 34, vertical: 17),
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.pageHorizontal,
+              vertical: 17,
+            ),
             child: customer.isArchived
                 ? FilledButton(
                     onPressed: () => _changeArchiveStatus(context),
                     style: FilledButton.styleFrom(
-                      minimumSize: const Size(0, 61),
+                      minimumSize: const Size(0, AppSpacing.controlHeight),
                       textStyle: AppTextStyles.screenTitle,
                     ),
                     child: const Text('استعادة العميل'),
@@ -116,7 +126,7 @@ class CustomerDetailsScreen extends StatelessWidget {
                 : OutlinedButton(
                     onPressed: () => _changeArchiveStatus(context),
                     style: OutlinedButton.styleFrom(
-                      minimumSize: const Size(0, 61),
+                      minimumSize: const Size(0, AppSpacing.controlHeight),
                       backgroundColor: colors.surface,
                       side: BorderSide(color: colors.onSurface, width: 0.5),
                       textStyle: AppTextStyles.screenTitle,

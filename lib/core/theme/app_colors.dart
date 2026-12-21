@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 /// ألوان واجهات فاتورة في الوضعين الفاتح والداكن.
-abstract final class AppColors {
+class AppColors {
   // الهوية والأزرار
   static const Color primary = Color(0xFF0D7A5F);
   static const Color mint = Color(0xFF9ADACA);

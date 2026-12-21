@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../../core/theme/app_spacing.dart';
+
 import 'package:flutter/services.dart';
 
 import '../../components/home/balance_summary_card.dart';
@@ -70,7 +73,9 @@ class HomeScreen extends StatelessWidget {
             children: [
               Container(height: 32, color: headerColor),
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 34),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.pageHorizontal,
+                ),
                 child: BalanceSummaryCard(
                   totalDebt: totalDebt,
                   activeCustomerCount: activeCustomerCount,
@@ -79,7 +84,10 @@ class HomeScreen extends StatelessWidget {
             ],
           ),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 34, vertical: 24),
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.pageHorizontal,
+              vertical: 24,
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [

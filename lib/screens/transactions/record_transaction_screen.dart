@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../core/theme/app_spacing.dart';
+
 import '../../components/customer/customer_picker_sheet.dart';
 import '../../components/transaction/transaction_amount_field.dart';
 import '../../components/transaction/transaction_balance_preview.dart';
@@ -162,7 +164,7 @@ class _RecordTransactionScreenState extends State<RecordTransactionScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('تسجيل معاملة'),
-        toolbarHeight: 72,
+        toolbarHeight: AppSpacing.appBarHeight,
         leading: BackButton(onPressed: () => Navigator.pop(context)),
         actions: [
           IconButton(
@@ -178,7 +180,10 @@ class _RecordTransactionScreenState extends State<RecordTransactionScreen> {
           key: _formKey,
           child: SingleChildScrollView(
             keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-            padding: const EdgeInsets.symmetric(horizontal: 34, vertical: 36),
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.pageHorizontal,
+              vertical: 36,
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -249,7 +254,9 @@ class _RecordTransactionScreenState extends State<RecordTransactionScreen> {
                 const SizedBox(height: 40),
                 FilledButton(
                   onPressed: _continue,
-                  style: FilledButton.styleFrom(minimumSize: const Size(0, 61)),
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size(0, AppSpacing.controlHeight),
+                  ),
                   child: const Text('متابعة'),
                 ),
               ],

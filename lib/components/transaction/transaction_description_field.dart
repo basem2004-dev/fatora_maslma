@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../core/theme/app_spacing.dart';
+
 import '../../core/theme/app_text_styles.dart';
 import '../../models/transaction_type.dart';
 
@@ -30,7 +32,9 @@ class TransactionDescriptionField extends StatelessWidget {
               hintText: type == TransactionType.payment
                   ? 'ملاحظة على الدفعة'
                   : 'مثال: سكر وأرز وزيت',
-              constraints: const BoxConstraints(minHeight: 61),
+              constraints: const BoxConstraints(
+                minHeight: AppSpacing.controlHeight,
+              ),
             ),
           ),
         ),

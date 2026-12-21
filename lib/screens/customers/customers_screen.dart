@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../core/theme/app_spacing.dart';
+
 import '../../components/common/empty_state.dart';
 import '../../components/customer/customer_card.dart';
 import '../../components/customer/customer_search_field.dart';
@@ -40,7 +42,12 @@ class _CustomersScreenState extends State<CustomersScreen> {
       slivers: [
         SliverToBoxAdapter(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(34, 32, 34, 22),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.pageHorizontal,
+              32,
+              AppSpacing.pageHorizontal,
+              22,
+            ),
             child: CustomerSearchField(
               onChanged: (value) =>
                   setState(() => _query = value.trim().toLowerCase()),
@@ -68,7 +75,12 @@ class _CustomersScreenState extends State<CustomersScreen> {
         else ...[
           SliverToBoxAdapter(
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(34, 0, 34, 30),
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.pageHorizontal,
+                0,
+                AppSpacing.pageHorizontal,
+                30,
+              ),
               child: Text(
                 'العملاء النشطون',
                 style: AppTextStyles.sectionTitle.copyWith(
@@ -78,7 +90,9 @@ class _CustomersScreenState extends State<CustomersScreen> {
             ),
           ),
           SliverPadding(
-            padding: const EdgeInsets.symmetric(horizontal: 34),
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.pageHorizontal,
+            ),
             sliver: SliverList.separated(
               itemCount: customers.length,
               itemBuilder: (context, index) => CustomerCard(

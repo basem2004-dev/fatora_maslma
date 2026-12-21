@@ -18,17 +18,22 @@ class TransactionTypeSelector extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final (description, color) = switch (selectedType) {
-      TransactionType.debt => ('يزيد على العميل دينًا جديدًا', AppColors.debt),
-      TransactionType.payment => (
-        'يخصم المبلغ من دين العميل',
-        isDark ? AppColors.darkHelperText : AppColors.payment,
-      ),
-      TransactionType.paid => (
-        'يُسجّل في السجل دون تغيير الرصيد',
-        AppColors.paid,
-      ),
-    };
+    String description;
+    Color color;
+    switch (selectedType) {
+      case TransactionType.debt:
+        description = 'يزيد على العميل دينًا جديدًا';
+        color = AppColors.debt;
+        break;
+      case TransactionType.payment:
+        description = 'يخصم المبلغ من دين العميل';
+        color = isDark ? AppColors.darkHelperText : AppColors.payment;
+        break;
+      case TransactionType.paid:
+        description = 'يُسجّل في السجل دون تغيير الرصيد';
+        color = AppColors.paid;
+        break;
+    }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
