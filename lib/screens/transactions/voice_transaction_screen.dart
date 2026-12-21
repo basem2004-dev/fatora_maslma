@@ -29,15 +29,21 @@ class VoiceTransactionScreen extends StatefulWidget {
 class _VoiceTransactionScreenState extends State<VoiceTransactionScreen> {
   _Stage _stage = _Stage.listening;
   final _scroll = ScrollController();
-  late final _command = TextEditingController(text: _example);
-  String get _example => '${widget.customer.name} دين ${_draft.amount} شيكل';
+  late final TextEditingController _command;
+  late final VoiceTransaction _draft;
 
-  // المثال ثابت ولا يعتمد على النص أو الميكروفون.
-  late final _draft = VoiceTransaction(
-    customer: widget.customer,
-    type: TransactionType.debt,
-    amount: '120',
-  );
+  @override
+  void initState() {
+    super.initState();
+    _draft = VoiceTransaction(
+      customer: widget.customer,
+      type: TransactionType.debt,
+      amount: '120',
+    );
+    _command = TextEditingController(text: _example);
+  }
+
+  String get _example => '${widget.customer.name} دين ${_draft.amount} شيكل';
 
   void _showStage(_Stage stage) {
     FocusScope.of(context).unfocus();

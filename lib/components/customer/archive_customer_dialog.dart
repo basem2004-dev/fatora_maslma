@@ -13,8 +13,8 @@ class ArchiveCustomerDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (customer.archivePrompt != ArchivePrompt.confirm) {
-      final hasDebt = customer.archivePrompt == ArchivePrompt.debtWarning;
+    if (customer.status != CustomerStatus.settled) {
+      final hasDebt = customer.status == CustomerStatus.debt;
       return ConfirmationDialog(
         icon: Icons.warning_amber_rounded,
         iconColor: AppColors.error,

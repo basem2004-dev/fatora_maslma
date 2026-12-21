@@ -93,7 +93,7 @@ class _CustomerFormState extends State<CustomerForm> {
                       Center(
                         child: ValueListenableBuilder<TextEditingValue>(
                           valueListenable: _nameController,
-                          builder: (_, value, _) {
+                          builder: (_context, value, _child) {
                             final name = value.text.trim();
                             return CircleAvatar(
                               radius: 44,

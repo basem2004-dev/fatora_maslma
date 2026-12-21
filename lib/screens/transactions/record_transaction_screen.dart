@@ -43,7 +43,6 @@ class _RecordTransactionScreenState extends State<RecordTransactionScreen> {
   late TransactionType _selectedType = widget.initialType;
   final _amountController = TextEditingController();
   final _descriptionController = TextEditingController();
-  bool _reviewing = false;
 
   @override
   void dispose() {
@@ -76,13 +75,12 @@ class _RecordTransactionScreenState extends State<RecordTransactionScreen> {
           );
 
     // إغلاق القائمة من دون اختيار يحافظ على العميل السابق.
-    if (!mounted || !field.mounted || customer == null) return;
+    if (!mounted || customer == null) return;
     field.didChange(customer);
     setState(() => _selectedCustomer = customer);
   }
 
   Future<void> _previewVoice() async {
-    if (_reviewing) return;
     FocusScope.of(context).unfocus();
     if (widget.customers.isEmpty) {
       final field = _customerKey.currentState;
@@ -127,7 +125,6 @@ class _RecordTransactionScreenState extends State<RecordTransactionScreen> {
   }
 
   Future<void> _continue() async {
-    if (_reviewing) return;
     FocusScope.of(context).unfocus();
     final errors = _formKey.currentState!.validateGranularly();
     if (errors.isNotEmpty) {
@@ -144,7 +141,6 @@ class _RecordTransactionScreenState extends State<RecordTransactionScreen> {
       return;
     }
 
-    _reviewing = true;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (_) => TransactionConfirmationDialog(
@@ -155,7 +151,6 @@ class _RecordTransactionScreenState extends State<RecordTransactionScreen> {
       ),
     );
     if (!mounted) return;
-    _reviewing = false;
     if (confirmed == true) Navigator.pop(context, true);
   }
 

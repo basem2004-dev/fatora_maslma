@@ -113,7 +113,7 @@ class _VoiceWaveState extends State<_VoiceWave>
       height: 66,
       child: AnimatedBuilder(
         animation: _animation,
-        builder: (_, _) => Row(
+        builder: (_context, _child) => Row(
           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           children: [
             for (var i = 0; i < heights.length; i++)

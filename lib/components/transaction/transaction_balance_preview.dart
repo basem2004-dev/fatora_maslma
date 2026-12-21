@@ -9,12 +9,10 @@ import '../../models/transaction_type.dart';
 class TransactionBalancePreview extends StatelessWidget {
   const TransactionBalancePreview({
     super.key,
-    this.balanceAfter,
     required this.type,
     required this.amountController,
   });
 
-  final String? balanceAfter;
   final TransactionType type;
   final TextEditingController amountController;
 
@@ -66,7 +64,7 @@ class TransactionBalancePreview extends StatelessWidget {
                   fit: BoxFit.scaleDown,
                   alignment: AlignmentDirectional.centerEnd,
                   child: Text(
-                    balanceAfter == null ? '—' : '$balanceAfter ₪',
+                    '—',
                     textDirection: TextDirection.ltr,
                     style: AppTextStyles.balance.copyWith(color: amountColor),
                   ),

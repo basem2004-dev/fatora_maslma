@@ -52,7 +52,7 @@ class _TransactionAmountFieldState extends State<TransactionAmountField> {
           behavior: HitTestBehavior.opaque,
           child: ListenableBuilder(
             listenable: _focusNode,
-            builder: (context, child) => InputDecorator(
+            builder: (context, _) => InputDecorator(
               isFocused: _focusNode.hasFocus,
               decoration: const InputDecoration(
                 contentPadding: EdgeInsets.symmetric(
@@ -63,53 +63,55 @@ class _TransactionAmountFieldState extends State<TransactionAmountField> {
                   minHeight: AppSpacing.controlHeight,
                 ),
               ),
-              child: child,
-            ),
-            // نضع الرمز بجوار الرقم في الوسط ونُبقيه خارج النص المدخل.
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              textDirection: TextDirection.ltr,
-              children: [
-                Flexible(
-                  child: IntrinsicWidth(
-                    child: Semantics(
-                      label: 'المبلغ بالشيكل',
-                      child: TextField(
-                        controller: widget.controller,
-                        onChanged: widget.onChanged,
-                        focusNode: _focusNode,
-                        keyboardType: const TextInputType.numberWithOptions(
-                          decimal: true,
+              // الرمز بجانب الرقم ويبقى خارج النص المدخل.
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                textDirection: TextDirection.ltr,
+                children: [
+                  Flexible(
+                    child: IntrinsicWidth(
+                      child: Semantics(
+                        label: 'المبلغ بالشيكل',
+                        child: TextField(
+                          controller: widget.controller,
+                          onChanged: widget.onChanged,
+                          focusNode: _focusNode,
+                          keyboardType: const TextInputType.numberWithOptions(
+                            decimal: true,
+                          ),
+                          textInputAction: TextInputAction.next,
+                          textDirection: TextDirection.ltr,
+                          style: AppTextStyles.balance,
+                          decoration: const InputDecoration(
+                            isCollapsed: true,
+                            filled: false,
+                            contentPadding: EdgeInsets.zero,
+                            enabledBorder: InputBorder.none,
+                            focusedBorder: InputBorder.none,
+                            hintText: '0',
+                            hintStyle: AppTextStyles.balance,
+                          ),
+                          inputFormatters: [
+                            TextInputFormatter.withFunction((
+                              oldValue,
+                              newValue,
+                            ) {
+                              final pattern = RegExp(
+                                r'^[0-9٠-٩۰-۹]*([.,٫،][0-9٠-٩۰-۹]{0,2})?$',
+                              );
+                              return pattern.hasMatch(newValue.text)
+                                  ? newValue
+                                  : oldValue;
+                            }),
+                          ],
                         ),
-                        textInputAction: TextInputAction.next,
-                        textDirection: TextDirection.ltr,
-                        style: AppTextStyles.balance,
-                        decoration: const InputDecoration(
-                          isCollapsed: true,
-                          filled: false,
-                          contentPadding: EdgeInsets.zero,
-                          enabledBorder: InputBorder.none,
-                          focusedBorder: InputBorder.none,
-                          hintText: '0',
-                          hintStyle: AppTextStyles.balance,
-                        ),
-                        inputFormatters: [
-                          TextInputFormatter.withFunction((oldValue, newValue) {
-                            final pattern = RegExp(
-                              r'^[0-9٠-٩۰-۹]*([.,٫،][0-9٠-٩۰-۹]{0,2})?$',
-                            );
-                            return pattern.hasMatch(newValue.text)
-                                ? newValue
-                                : oldValue;
-                          }),
-                        ],
                       ),
                     ),
                   ),
-                ),
-                const SizedBox(width: 6),
-                const Text('₪', style: AppTextStyles.sectionTitle),
-              ],
+                  const SizedBox(width: 6),
+                  const Text('₪', style: AppTextStyles.sectionTitle),
+                ],
+              ),
             ),
           ),
         ),

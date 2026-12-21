@@ -26,7 +26,6 @@ class PreviewData {
       phone: '059 123 4567',
       balance: '250',
       status: CustomerStatus.debt,
-      archivePrompt: ArchivePrompt.debtWarning,
       transactions: [
         TransactionModel(
           type: TransactionType.debt,
@@ -63,21 +62,18 @@ class PreviewData {
       phone: '056 765 4321',
       balance: '120',
       status: CustomerStatus.debt,
-      archivePrompt: ArchivePrompt.debtWarning,
     ),
     const CustomerModel(
       name: 'فاطمة حسن',
       phone: '056 222 3344',
       balance: '30',
       status: CustomerStatus.credit,
-      archivePrompt: ArchivePrompt.creditWarning,
     ),
     const CustomerModel(
       name: 'يوسف النجار',
       phone: '059 555 0101',
       balance: '75',
       status: CustomerStatus.debt,
-      archivePrompt: ArchivePrompt.debtWarning,
     ),
     CustomerModel(
       name: 'أم خالد',
