@@ -1,0 +1,63 @@
+import 'package:flutter/material.dart';
+
+import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_text_styles.dart';
+import '../../models/transaction_type.dart';
+import 'transaction_type_button.dart';
+
+class TransactionTypeSelector extends StatelessWidget {
+  const TransactionTypeSelector({
+    super.key,
+    required this.selectedType,
+    required this.onChanged,
+  });
+
+  final TransactionType selectedType;
+  final ValueChanged<TransactionType> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final (description, color) = switch (selectedType) {
+      TransactionType.debt => ('يزيد على العميل دينًا جديدًا', AppColors.debt),
+      TransactionType.payment => (
+        'يخصم المبلغ من دين العميل',
+        isDark ? AppColors.darkHelperText : AppColors.payment,
+      ),
+      TransactionType.paid => (
+        'يُسجّل في السجل دون تغيير الرصيد',
+        AppColors.paid,
+      ),
+    };
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const Text('نوع المعاملة', style: AppTextStyles.fieldLabel),
+        const SizedBox(height: 14),
+        // نعرض زرًا لكل نوع، ويظل ارتفاع الأزرار متساويًا عند التفاف النص.
+        IntrinsicHeight(
+          child: Row(
+            spacing: 28,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final type in TransactionType.values)
+                Expanded(
+                  child: TransactionTypeButton(
+                    type: type,
+                    isSelected: type == selectedType,
+                    onPressed: () => onChanged(type),
+                  ),
+                ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        Text(
+          description,
+          style: AppTextStyles.navigationLabel.copyWith(color: color),
+        ),
+      ],
+    );
+  }
+}

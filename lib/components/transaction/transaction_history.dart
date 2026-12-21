@@ -1,0 +1,75 @@
+import 'package:flutter/material.dart';
+
+import '../../core/theme/app_text_styles.dart';
+import '../../models/customer_model.dart';
+import 'transaction_card.dart';
+import 'transaction_details_dialog.dart';
+
+class TransactionHistory extends StatelessWidget {
+  const TransactionHistory({super.key, required this.customer});
+
+  final CustomerModel customer;
+
+  @override
+  Widget build(BuildContext context) {
+    final transactions = customer.transactions;
+    if (transactions.isEmpty) {
+      return SliverFillRemaining(
+        hasScrollBody: false,
+        child: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                Icons.payments_outlined,
+                size: 44,
+                color: Theme.of(context).colorScheme.onPrimaryContainer,
+              ),
+              const SizedBox(height: 18),
+              const Text(
+                'لا توجد معاملات بعد',
+                style: AppTextStyles.sectionTitle,
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    return SliverPadding(
+      padding: const EdgeInsets.fromLTRB(34, 0, 34, 24),
+      sliver: SliverMainAxisGroup(
+        slivers: [
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: 20),
+              child: Text(
+                'سجل المعاملات',
+                style: customer.isArchived
+                    ? AppTextStyles.screenTitle
+                    : AppTextStyles.sectionTitle,
+              ),
+            ),
+          ),
+          SliverList.separated(
+            itemCount: transactions.length,
+            separatorBuilder: (_, _) => const SizedBox(height: 10),
+            itemBuilder: (context, index) {
+              final transaction = transactions[index];
+              return TransactionCard(
+                transaction: transaction,
+                onTap: () => showDialog<void>(
+                  context: context,
+                  builder: (_) => TransactionDetailsDialog(
+                    customerName: customer.name,
+                    transaction: transaction,
+                  ),
+                ),
+              );
+            },
+          ),
+        ],
+      ),
+    );
+  }
+}
