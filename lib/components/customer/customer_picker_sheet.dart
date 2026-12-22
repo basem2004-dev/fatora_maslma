@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../core/theme/app_spacing.dart';
-
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../models/customer_model.dart';
 import 'customer_card.dart';
@@ -26,7 +25,6 @@ class _CustomerPickerSheetState extends State<CustomerPickerSheet> {
         .where((customer) => customer.name.toLowerCase().contains(_query))
         .toList();
 
-    // تبقى نتائج البحث فوق لوحة المفاتيح ويمكن تمريرها على الشاشات الصغيرة.
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
       child: SafeArea(

@@ -30,7 +30,6 @@ class QuickActions extends StatelessWidget {
           onTap: onRecordTransactionTap,
         ),
         const SizedBox(height: 28),
-        // يتقاسم الزرّان العرض بالتساوي حتى لو التف النص على سطرين.
         IntrinsicHeight(
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,

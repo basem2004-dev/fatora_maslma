@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
-import '../../core/theme/app_spacing.dart';
-
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../models/transaction_type.dart';
+import 'transaction_style.dart';
 
 class TransactionTypeButton extends StatelessWidget {
   const TransactionTypeButton({
@@ -29,22 +29,19 @@ class TransactionTypeButton extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     final isShortcut = isSelected == null;
     final highlighted = isSelected ?? true;
-    String label;
+    final label = TransactionStyle.label(type, short: isShortcut);
     Color accent;
     Color background;
     switch (type) {
       case TransactionType.debt:
-        label = 'دين';
         accent = AppColors.debt;
         background = AppColors.debtContainer;
         break;
       case TransactionType.payment:
-        label = 'دفعة';
         accent = AppColors.payment;
         background = AppColors.paymentContainer;
         break;
       case TransactionType.paid:
-        label = isShortcut ? 'مدفوع' : 'شراء مدفوع';
         accent = AppColors.paid;
         background = AppColors.paidContainer;
         break;

@@ -5,6 +5,7 @@ import '../../core/theme/app_text_styles.dart';
 import '../../core/utils/date_formatter.dart';
 import '../../models/transaction_model.dart';
 import '../../models/transaction_type.dart';
+import 'transaction_style.dart';
 
 class TransactionCard extends StatelessWidget {
   const TransactionCard({
@@ -20,22 +21,19 @@ class TransactionCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    String label;
+    final label = TransactionStyle.label(transaction.type, short: true);
     String sign;
     Color color;
     switch (transaction.type) {
       case TransactionType.debt:
-        label = 'دين';
         sign = '+';
         color = AppColors.debt;
         break;
       case TransactionType.payment:
-        label = 'دفعة';
         sign = '-';
         color = isDark ? AppColors.darkHelperText : AppColors.payment;
         break;
       case TransactionType.paid:
-        label = 'مدفوع';
         sign = '';
         color = isDark ? AppColors.paidContainer : AppColors.paid;
         break;

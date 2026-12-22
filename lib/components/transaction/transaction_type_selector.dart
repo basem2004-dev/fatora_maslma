@@ -40,7 +40,6 @@ class TransactionTypeSelector extends StatelessWidget {
       children: [
         const Text('نوع المعاملة', style: AppTextStyles.fieldLabel),
         const SizedBox(height: 14),
-        // نعرض زرًا لكل نوع، ويظل ارتفاع الأزرار متساويًا عند التفاف النص.
         IntrinsicHeight(
           child: Row(
             spacing: 28,

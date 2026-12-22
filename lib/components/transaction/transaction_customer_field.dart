@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../core/theme/app_spacing.dart';
-
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../models/customer_model.dart';
 
@@ -20,18 +19,11 @@ class TransactionCustomerField extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final selected = customer;
-    Color balanceColor;
-    switch (selected?.status) {
-      case CustomerStatus.debt:
-        balanceColor = AppColors.debtAmount;
-        break;
-      case CustomerStatus.credit:
-        balanceColor = colors.onPrimaryContainer;
-        break;
-      case CustomerStatus.settled:
-      case null:
-        balanceColor = colors.onSurface;
-        break;
+    var balanceColor = colors.onSurface;
+    if (selected?.status == CustomerStatus.debt) {
+      balanceColor = AppColors.debtAmount;
+    } else if (selected?.status == CustomerStatus.credit) {
+      balanceColor = colors.onPrimaryContainer;
     }
 
     return Semantics(

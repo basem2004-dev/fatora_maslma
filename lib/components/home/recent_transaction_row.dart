@@ -4,6 +4,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../models/recent_transaction.dart';
 import '../../models/transaction_type.dart';
+import '../transaction/transaction_style.dart';
 
 class RecentTransactionRow extends StatelessWidget {
   const RecentTransactionRow({super.key, required this.transaction});
@@ -13,21 +14,12 @@ class RecentTransactionRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    String label;
-    Color color;
-    switch (transaction.type) {
-      case TransactionType.debt:
-        label = 'دين';
-        color = AppColors.debtAmount;
-        break;
-      case TransactionType.payment:
-        label = 'دفعة';
-        color = AppColors.payment;
-        break;
-      case TransactionType.paid:
-        label = 'مدفوع';
-        color = AppColors.paid;
-        break;
+    final label = TransactionStyle.label(transaction.type, short: true);
+    var color = AppColors.debtAmount;
+    if (transaction.type == TransactionType.payment) {
+      color = AppColors.payment;
+    } else if (transaction.type == TransactionType.paid) {
+      color = AppColors.paid;
     }
 
     return Row(
@@ -59,7 +51,6 @@ class RecentTransactionRow extends StatelessWidget {
             style: AppTextStyles.body.copyWith(color: color),
           ),
         ),
-        // يبقى المبلغ على اليسار ورمز الشيكل بعد الرقم في الواجهة العربية.
         Expanded(
           flex: 4,
           child: FittedBox(

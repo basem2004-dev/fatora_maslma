@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
 
-import '../../core/theme/app_spacing.dart';
-
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_text_styles.dart';
-import '../../models/transaction_type.dart';
 import '../../models/voice_transaction.dart';
+import 'transaction_style.dart';
 
 class VoiceTransactionReview extends StatelessWidget {
   const VoiceTransactionReview({
@@ -30,22 +29,6 @@ class VoiceTransactionReview extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     final dark = colors.brightness == Brightness.dark;
     final muted = dark ? colors.onSurfaceVariant : AppColors.settledAmount;
-    String label;
-    Color accent;
-    switch (draft.type) {
-      case TransactionType.debt:
-        label = 'دين';
-        accent = AppColors.debt;
-        break;
-      case TransactionType.payment:
-        label = 'دفعة';
-        accent = colors.onPrimaryContainer;
-        break;
-      case TransactionType.paid:
-        label = 'شراء مدفوع';
-        accent = dark ? AppColors.paidContainer : AppColors.paid;
-        break;
-    }
     final decoration = BoxDecoration(
       color: colors.surface,
       borderRadius: BorderRadius.circular(16),
@@ -102,7 +85,11 @@ class VoiceTransactionReview extends StatelessWidget {
           child: Column(
             children: [
               _Detail(label: 'العميل', value: draft.customer.name),
-              _Detail(label: 'نوع المعاملة', value: label, color: accent),
+              _Detail(
+                label: 'نوع المعاملة',
+                value: TransactionStyle.label(draft.type),
+                color: TransactionStyle.reviewColor(draft.type, colors),
+              ),
               _Detail(label: 'المبلغ', value: draft.amount, money: true),
               const _Detail(label: 'الرصيد بعد العملية', value: '—'),
               if (description.isNotEmpty)

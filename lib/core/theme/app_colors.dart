@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-/// ألوان واجهات فاتورة في الوضعين الفاتح والداكن.
 class AppColors {
   // الهوية والأزرار
   static const Color primary = Color(0xFF0D7A5F);
@@ -11,7 +10,6 @@ class AppColors {
   static const Color success = primary;
   static const Color error = Color(0xFFE53935);
 
-  // المعاملات: يختلف لون المبلغ عن لون العنوان في سجل المعاملات.
   static const Color debt = error;
   static const Color debtAmount = Color(0xFFFF0000);
   static const Color debtContainer = Color(0xFFD89494);

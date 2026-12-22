@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../core/theme/app_spacing.dart';
-
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../models/customer_model.dart';
 import 'customer_form_field.dart';
@@ -40,7 +39,6 @@ class _CustomerFormState extends State<CustomerForm> {
     final phone = value?.trim() ?? '';
     if (phone.isEmpty) return null;
 
-    // نتجاهل فواصل التنسيق عند فحص طول الرقم.
     final number = phone.replaceAll(RegExp(r'[\s()-]'), '');
     if (!RegExp(r'^\+?[0-9٠-٩۰-۹]+$').hasMatch(number)) {
       return 'رقم الهاتف غير صحيح';
@@ -76,7 +74,6 @@ class _CustomerFormState extends State<CustomerForm> {
         child: CustomScrollView(
           keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           slivers: [
-            // يبقى الزر بالأسفل، ويمكن التمرير عند فتح لوحة المفاتيح.
             SliverFillRemaining(
               hasScrollBody: false,
               child: Padding(
@@ -93,7 +90,7 @@ class _CustomerFormState extends State<CustomerForm> {
                       Center(
                         child: ValueListenableBuilder<TextEditingValue>(
                           valueListenable: _nameController,
-                          builder: (_context, value, _child) {
+                          builder: (context, value, child) {
                             final name = value.text.trim();
                             return CircleAvatar(
                               radius: 44,

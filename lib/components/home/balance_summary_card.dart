@@ -47,7 +47,6 @@ class BalanceSummaryCard extends StatelessWidget {
               children: [
                 Text('إجمالي الديون المستحقة', style: labelStyle),
                 const SizedBox(height: 6),
-                // نحافظ على ترتيب المبلغ ورمز الشيكل داخل الواجهة العربية.
                 FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: AlignmentDirectional.centerStart,

@@ -78,6 +78,9 @@ class _VoiceWave extends StatefulWidget {
 
 class _VoiceWaveState extends State<_VoiceWave>
     with SingleTickerProviderStateMixin {
+  static const _heights = [16, 28, 47, 18, 46, 56, 24, 42, 64, 32, 52, 36, 24];
+  static const _mutedBars = {1, 5, 7, 9};
+
   late final _animation = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 1100),
@@ -106,28 +109,29 @@ class _VoiceWaveState extends State<_VoiceWave>
     super.dispose();
   }
 
+  double _barHeight(int index) {
+    final height = _heights[index].toDouble();
+    if (!widget.active) return height;
+
+    final angle = _animation.value * 2 * math.pi + index;
+    return height * (0.72 + 0.28 * math.sin(angle));
+  }
+
   @override
   Widget build(BuildContext context) {
-    const heights = [16, 28, 47, 18, 46, 56, 24, 42, 64, 32, 52, 36, 24];
     return SizedBox(
       height: 66,
       child: AnimatedBuilder(
         animation: _animation,
-        builder: (_context, _child) => Row(
+        builder: (context, child) => Row(
           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           children: [
-            for (var i = 0; i < heights.length; i++)
+            for (var index = 0; index < _heights.length; index++)
               Container(
                 width: 9,
-                height:
-                    heights[i] *
-                    (widget.active
-                        ? 0.72 +
-                              0.28 *
-                                  math.sin(_animation.value * 2 * math.pi + i)
-                        : 1.0),
+                height: _barHeight(index),
                 decoration: BoxDecoration(
-                  color: i.isOdd && i != 3 && i != 11
+                  color: _mutedBars.contains(index)
                       ? AppColors.voiceWaveMuted
                       : AppColors.voiceWave,
                   borderRadius: BorderRadius.circular(8),

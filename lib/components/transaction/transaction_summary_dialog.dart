@@ -4,6 +4,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../core/utils/date_formatter.dart';
 import '../../models/transaction_type.dart';
+import 'transaction_style.dart';
 
 class TransactionSummaryDialog extends StatelessWidget {
   const TransactionSummaryDialog({
@@ -35,22 +36,6 @@ class TransactionSummaryDialog extends StatelessWidget {
     final colors = theme.colorScheme;
     final isDark = theme.brightness == Brightness.dark;
     final date = createdAt?.toLocal();
-    String label;
-    Color accent;
-    switch (type) {
-      case TransactionType.debt:
-        label = 'دين';
-        accent = AppColors.debt;
-        break;
-      case TransactionType.payment:
-        label = 'دفعة';
-        accent = colors.onPrimaryContainer;
-        break;
-      case TransactionType.paid:
-        label = 'شراء مدفوع';
-        accent = isDark ? AppColors.paidContainer : AppColors.paid;
-        break;
-    }
 
     return Dialog(
       constraints: const BoxConstraints.tightFor(width: 315),
@@ -97,7 +82,11 @@ class TransactionSummaryDialog extends StatelessWidget {
                 spacing: 6,
                 children: [
                   _ReviewRow(label: 'العميل', value: customerName),
-                  _ReviewRow(label: 'النوع', value: label, color: accent),
+                  _ReviewRow(
+                    label: 'النوع',
+                    value: TransactionStyle.label(type),
+                    color: TransactionStyle.reviewColor(type, colors),
+                  ),
                   _ReviewRow(
                     label: 'المبلغ',
                     value: '$amount ₪',

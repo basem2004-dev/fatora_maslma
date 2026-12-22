@@ -1,6 +1,5 @@
 import 'transaction_type.dart';
 
-// البيانات التي يحتاجها صف المعاملة في الصفحة الرئيسية.
 class RecentTransaction {
   const RecentTransaction({
     required this.customerName,

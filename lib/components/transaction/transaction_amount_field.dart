@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
-
-import '../../core/theme/app_spacing.dart';
-
 import 'package:flutter/services.dart';
 
+import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_text_styles.dart';
 
 class TransactionAmountField extends StatefulWidget {
@@ -22,6 +20,16 @@ class TransactionAmountField extends StatefulWidget {
 
 class _TransactionAmountFieldState extends State<TransactionAmountField> {
   final _focusNode = FocusNode();
+  static final _amountPattern = RegExp(
+    r'^[0-9٠-٩۰-۹]*([.,٫،][0-9٠-٩۰-۹]{0,2})?$',
+  );
+
+  TextEditingValue _formatAmount(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    return _amountPattern.hasMatch(newValue.text) ? newValue : oldValue;
+  }
 
   @override
   void dispose() {
@@ -63,7 +71,6 @@ class _TransactionAmountFieldState extends State<TransactionAmountField> {
                   minHeight: AppSpacing.controlHeight,
                 ),
               ),
-              // الرمز بجانب الرقم ويبقى خارج النص المدخل.
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 textDirection: TextDirection.ltr,
@@ -92,17 +99,7 @@ class _TransactionAmountFieldState extends State<TransactionAmountField> {
                             hintStyle: AppTextStyles.balance,
                           ),
                           inputFormatters: [
-                            TextInputFormatter.withFunction((
-                              oldValue,
-                              newValue,
-                            ) {
-                              final pattern = RegExp(
-                                r'^[0-9٠-٩۰-۹]*([.,٫،][0-9٠-٩۰-۹]{0,2})?$',
-                              );
-                              return pattern.hasMatch(newValue.text)
-                                  ? newValue
-                                  : oldValue;
-                            }),
+                            TextInputFormatter.withFunction(_formatAmount),
                           ],
                         ),
                       ),

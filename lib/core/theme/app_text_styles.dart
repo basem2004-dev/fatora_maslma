@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
 
-/// أحجام النصوص وأوزانها ثابتة، ويحدد الثيم ألوانها.
 class AppTextStyles {
   static const String fontFamily = 'Cairo';
 
-  // شاشة البداية
   static const TextStyle splashTitle = TextStyle(
     fontFamily: fontFamily,
     fontSize: 36,
@@ -19,7 +17,6 @@ class AppTextStyles {
     height: 1.5,
   );
 
-  // عناوين الشاشات والأرصدة والأزرار
   static const TextStyle screenTitle = TextStyle(
     fontFamily: fontFamily,
     fontSize: 22,
@@ -45,7 +42,6 @@ class AppTextStyles {
     fontWeight: FontWeight.w700,
   );
 
-  // أسماء العملاء وعناوين الأقسام
   static const TextStyle customerName = TextStyle(
     fontFamily: fontFamily,
     fontSize: 16,
@@ -54,7 +50,6 @@ class AppTextStyles {
 
   static const TextStyle sectionTitle = customerName;
 
-  // النصوص العادية والحقول
   static const TextStyle body = TextStyle(
     fontFamily: fontFamily,
     fontSize: 14,
@@ -67,7 +62,6 @@ class AppTextStyles {
     fontWeight: FontWeight.w600,
   );
 
-  // سجل المعاملات وشريط التنقل
   static const TextStyle transactionType = TextStyle(
     fontFamily: fontFamily,
     fontSize: 12,
@@ -80,7 +74,6 @@ class AppTextStyles {
     fontWeight: FontWeight.w400,
   );
 
-  // أرقام الهواتف والتواريخ
   static const TextStyle caption = TextStyle(
     fontFamily: fontFamily,
     fontSize: 10,

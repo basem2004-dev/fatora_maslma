@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../core/theme/app_spacing.dart';
-
 import '../../components/customer/customer_picker_sheet.dart';
 import '../../components/transaction/transaction_amount_field.dart';
 import '../../components/transaction/transaction_balance_preview.dart';
@@ -10,6 +8,7 @@ import '../../components/transaction/transaction_customer_field.dart';
 import '../../components/transaction/transaction_description_field.dart';
 import '../../components/transaction/transaction_field_error.dart';
 import '../../components/transaction/transaction_type_selector.dart';
+import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../models/customer_model.dart';
 import '../../models/transaction_type.dart';
@@ -51,7 +50,7 @@ class _RecordTransactionScreenState extends State<RecordTransactionScreen> {
     super.dispose();
   }
 
-  Future<void> _selectCustomer(FormFieldState<CustomerModel> field) async {
+  Future<void> _selectCustomer() async {
     FocusScope.of(context).unfocus();
     final theme = Theme.of(context);
     final customer = widget.customers.isEmpty
@@ -74,18 +73,15 @@ class _RecordTransactionScreenState extends State<RecordTransactionScreen> {
                 CustomerPickerSheet(customers: widget.customers.toList()),
           );
 
-    // إغلاق القائمة من دون اختيار يحافظ على العميل السابق.
     if (!mounted || customer == null) return;
-    field.didChange(customer);
+    _customerKey.currentState?.didChange(customer);
     setState(() => _selectedCustomer = customer);
   }
 
   Future<void> _previewVoice() async {
     FocusScope.of(context).unfocus();
     if (widget.customers.isEmpty) {
-      final field = _customerKey.currentState;
-      if (field == null) return;
-      await _selectCustomer(field);
+      await _selectCustomer();
       if (!mounted || _selectedCustomer == null) return;
     }
 
@@ -105,14 +101,13 @@ class _RecordTransactionScreenState extends State<RecordTransactionScreen> {
     }
 
     final draft = result.draft;
-    final amount = draft.amount;
     setState(() {
       _selectedCustomer = draft.customer;
       _selectedType = draft.type;
-      _amountController.text = amount;
+      _amountController.text = draft.amount;
     });
     _customerKey.currentState?.didChange(draft.customer);
-    _amountKey.currentState?.didChange(amount);
+    _amountKey.currentState?.didChange(draft.amount);
   }
 
   String? _validateAmount(String? text) {
@@ -124,22 +119,24 @@ class _RecordTransactionScreenState extends State<RecordTransactionScreen> {
     return null;
   }
 
+  bool _validateForm() {
+    final errors = _formKey.currentState!.validateGranularly();
+    if (errors.isEmpty) return true;
+
+    final firstError = errors.first;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!firstError.mounted) return;
+      Scrollable.ensureVisible(
+        firstError.context,
+        duration: const Duration(milliseconds: 250),
+      );
+    });
+    return false;
+  }
+
   Future<void> _continue() async {
     FocusScope.of(context).unfocus();
-    final errors = _formKey.currentState!.validateGranularly();
-    if (errors.isNotEmpty) {
-      // نُظهر أول حقل يحتاج إلى تصحيح حتى لو كان خارج الشاشة.
-      final first = errors.first;
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (first.mounted) {
-          Scrollable.ensureVisible(
-            first.context,
-            duration: const Duration(milliseconds: 250),
-          );
-        }
-      });
-      return;
-    }
+    if (!_validateForm()) return;
 
     final confirmed = await showDialog<bool>(
       context: context,
@@ -195,16 +192,15 @@ class _RecordTransactionScreenState extends State<RecordTransactionScreen> {
                     children: [
                       if (widget.customers.isEmpty && field.value == null)
                         FilledButton.icon(
-                          onPressed: () => _selectCustomer(field),
+                          onPressed: _selectCustomer,
                           icon: const Icon(Icons.person_add_alt_1_outlined),
                           label: const Text('إضافة أول عميل'),
                         )
                       else
                         TransactionCustomerField(
                           customer: field.value,
-                          // عند الدخول من التفاصيل تبقى المعاملة لنفس العميل.
                           onTap: widget.initialCustomer == null
-                              ? () => _selectCustomer(field)
+                              ? _selectCustomer
                               : null,
                         ),
                       if (field.hasError)

@@ -16,7 +16,6 @@ class MainApp extends StatelessWidget {
     return MaterialApp(
       title: 'فاتورة',
       debugShowCheckedModeBanner: false,
-      // يحدد Flutter اتجاه الواجهات تلقائيًا من اللغة العربية.
       locale: const Locale('ar'),
       supportedLocales: const [Locale('ar')],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,

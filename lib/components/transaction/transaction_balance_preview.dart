@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
-import '../../core/theme/app_spacing.dart';
-
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../models/transaction_type.dart';
+import 'transaction_style.dart';
 
 class TransactionBalancePreview extends StatelessWidget {
   const TransactionBalancePreview({
@@ -19,19 +19,9 @@ class TransactionBalancePreview extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    final isDark = colors.brightness == Brightness.dark;
-    Color amountColor;
-    switch (type) {
-      case TransactionType.debt:
-        amountColor = AppColors.debtAmount;
-        break;
-      case TransactionType.payment:
-        amountColor = colors.onPrimaryContainer;
-        break;
-      case TransactionType.paid:
-        amountColor = isDark ? AppColors.paidContainer : AppColors.paid;
-        break;
-    }
+    final amountColor = type == TransactionType.debt
+        ? AppColors.debtAmount
+        : TransactionStyle.reviewColor(type, colors);
 
     return ValueListenableBuilder<TextEditingValue>(
       valueListenable: amountController,

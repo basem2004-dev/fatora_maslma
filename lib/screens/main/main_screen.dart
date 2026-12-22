@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../../core/theme/app_spacing.dart';
-
 import '../../components/common/app_bottom_navigation_bar.dart';
 import '../../components/customer/restore_customer_dialog.dart';
+import '../../core/theme/app_spacing.dart';
 import '../../models/customer_model.dart';
 import '../../models/transaction_type.dart';
 import '../add_customer/add_customer_screen.dart';
@@ -25,7 +24,6 @@ class MainScreen extends StatefulWidget {
 class _MainScreenState extends State<MainScreen> {
   int _currentIndex = 0;
 
-  // تغييرات البطاقات تخص المعاينة الحالية فقط.
   final _customers = [...PreviewData.customers];
 
   Iterable<CustomerModel> get _activeCustomers =>
@@ -158,7 +156,7 @@ class _MainScreenState extends State<MainScreen> {
     final archivedCustomers = _customers
         .where((item) => item.isArchived)
         .toList();
-    // زر الرجوع يعيد المستخدم إلى الرئيسية قبل الخروج من التطبيق.
+
     return PopScope<void>(
       canPop: _currentIndex == 0,
       onPopInvokedWithResult: (didPop, result) {
@@ -174,7 +172,6 @@ class _MainScreenState extends State<MainScreen> {
                 toolbarHeight: AppSpacing.appBarHeight,
                 titleSpacing: 32,
               ),
-        // نحتفظ بحالة كل تبويب عند الانتقال إلى تبويب آخر.
         body: IndexedStack(
           index: _currentIndex,
           sizing: StackFit.expand,
