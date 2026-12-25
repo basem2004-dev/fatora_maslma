@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:gap/gap.dart';
 
-import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../models/recent_transaction.dart';
-import '../../models/transaction_type.dart';
+import '../common/custom_text.dart';
 import '../transaction/transaction_style.dart';
 
 class RecentTransactionRow extends StatelessWidget {
@@ -13,42 +13,29 @@ class RecentTransactionRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors = Theme.of(context).colorScheme;
     final label = TransactionStyle.label(transaction.type, short: true);
-    var color = AppColors.debtAmount;
-    if (transaction.type == TransactionType.payment) {
-      color = AppColors.payment;
-    } else if (transaction.type == TransactionType.paid) {
-      color = AppColors.paid;
-    }
+    final color = TransactionStyle.reviewColor(transaction.type, colors);
 
     return Row(
       children: [
+        CircleAvatar(radius: 4, backgroundColor: color),
+        const Gap(8),
         Expanded(
           flex: 5,
-          child: Row(
-            children: [
-              CircleAvatar(radius: 4, backgroundColor: color),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  transaction.customerName,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTextStyles.body.copyWith(
-                    color: Theme.of(context).colorScheme.onSurface,
-                  ),
-                ),
-              ),
-            ],
+          child: CustomText(
+            text: transaction.customerName,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            weight: FontWeight.w600,
           ),
         ),
-        Expanded(
-          flex: 2,
-          child: Text(
-            label,
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          child: CustomText(
+            text: label,
             textAlign: TextAlign.center,
-            style: AppTextStyles.body.copyWith(color: color),
+            color: color,
           ),
         ),
         Expanded(
@@ -65,7 +52,7 @@ class RecentTransactionRow extends StatelessWidget {
               ),
               textDirection: TextDirection.ltr,
               style: AppTextStyles.sectionTitle.copyWith(
-                color: isDark ? AppColors.darkHelperText : AppColors.primary,
+                color: colors.onSurface,
               ),
             ),
           ),

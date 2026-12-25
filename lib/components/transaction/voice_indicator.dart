@@ -1,19 +1,22 @@
-import 'dart:math' as math;
-
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:gap/gap.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
+import '../common/custom_text.dart';
 
 class VoiceIndicator extends StatelessWidget {
   const VoiceIndicator({
     super.key,
-    required this.listening,
     required this.status,
+    required this.levels,
+    required this.diameter,
   });
 
-  final bool listening;
   final String status;
+  final ValueListenable<List<double>> levels;
+  final double diameter;
 
   @override
   Widget build(BuildContext context) {
@@ -21,119 +24,78 @@ class VoiceIndicator extends StatelessWidget {
     final dark = theme.brightness == Brightness.dark;
     return Column(
       children: [
-        Container(
-          width: 246,
-          height: 246,
-          padding: const EdgeInsets.all(24),
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: dark
-                ? AppColors.darkVoiceContainer
-                : AppColors.lightVoiceContainer,
-          ),
-          child: Container(
-            padding: const EdgeInsets.all(20),
+        SizedBox.square(
+          dimension: diameter,
+          child: DecoratedBox(
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: theme.colorScheme.surface,
+              color: dark
+                  ? AppColors.darkVoiceContainer
+                  : AppColors.lightVoiceContainer,
             ),
-            child: const CircleAvatar(
-              backgroundColor: AppColors.primary,
-              child: Icon(
-                Icons.mic_none_rounded,
-                color: AppColors.white,
-                size: 86,
+            child: Center(
+              child: CircleAvatar(
+                radius: diameter * 0.4,
+                backgroundColor: theme.colorScheme.surface,
+                child: CircleAvatar(
+                  radius: diameter * 0.315,
+                  backgroundColor: AppColors.primary,
+                  child: CustomPaint(
+                    size: Size.square(diameter * 0.32),
+                    painter: const _MicrophonePainter(),
+                  ),
+                ),
               ),
             ),
           ),
         ),
-        const SizedBox(height: 14),
+        const Gap(14),
         Semantics(
           liveRegion: true,
-          child: Text(
-            status,
+          child: CustomText(
+            text: status,
             textAlign: TextAlign.center,
-            style: AppTextStyles.screenTitle.copyWith(
-              color: dark ? AppColors.darkHelperText : AppColors.primary,
-            ),
+            style: AppTextStyles.screenTitle,
+            color: dark ? AppColors.mint : AppColors.primary,
           ),
         ),
-        const SizedBox(height: 14),
-        _VoiceWave(
-          active: listening && !MediaQuery.disableAnimationsOf(context),
-        ),
+        const Gap(14),
+        _VoiceWave(levels: levels),
       ],
     );
   }
 }
 
-class _VoiceWave extends StatefulWidget {
-  const _VoiceWave({required this.active});
+class _VoiceWave extends StatelessWidget {
+  const _VoiceWave({required this.levels});
 
-  final bool active;
-
-  @override
-  State<_VoiceWave> createState() => _VoiceWaveState();
-}
-
-class _VoiceWaveState extends State<_VoiceWave>
-    with SingleTickerProviderStateMixin {
-  static const _heights = [16, 28, 47, 18, 46, 56, 24, 42, 64, 32, 52, 36, 24];
-  static const _mutedBars = {1, 5, 7, 9};
-
-  late final _animation = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1100),
-  );
-
-  @override
-  void initState() {
-    super.initState();
-    if (widget.active) _animation.repeat();
-  }
-
-  @override
-  void didUpdateWidget(_VoiceWave oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (widget.active == oldWidget.active) return;
-    if (widget.active) {
-      _animation.repeat();
-    } else {
-      _animation.reset();
-    }
-  }
-
-  @override
-  void dispose() {
-    _animation.dispose();
-    super.dispose();
-  }
-
-  double _barHeight(int index) {
-    final height = _heights[index].toDouble();
-    if (!widget.active) return height;
-
-    final angle = _animation.value * 2 * math.pi + index;
-    return height * (0.72 + 0.28 * math.sin(angle));
-  }
+  final ValueListenable<List<double>> levels;
 
   @override
   Widget build(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final active = dark ? AppColors.mint : AppColors.voiceWave;
+    final muted = dark
+        ? AppColors.darkPrimaryContainer
+        : AppColors.voiceWaveMuted;
+
     return SizedBox(
       height: 66,
-      child: AnimatedBuilder(
-        animation: _animation,
-        builder: (context, child) => Row(
+      child: ValueListenableBuilder<List<double>>(
+        valueListenable: levels,
+        builder: (context, samples, child) => Row(
           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           children: [
-            for (var index = 0; index < _heights.length; index++)
-              Container(
+            for (var i = 0; i < samples.length; i++)
+              AnimatedContainer(
+                duration: reduceMotion
+                    ? Duration.zero
+                    : const Duration(milliseconds: 100),
                 width: 9,
-                height: _barHeight(index),
+                height: 10 + samples[i] * 54,
                 decoration: BoxDecoration(
-                  color: _mutedBars.contains(index)
-                      ? AppColors.voiceWaveMuted
-                      : AppColors.voiceWave,
+                  color: const {1, 5, 7, 10}.contains(i) ? muted : active,
                   borderRadius: BorderRadius.circular(8),
                 ),
               ),
@@ -142,4 +104,40 @@ class _VoiceWaveState extends State<_VoiceWave>
       ),
     );
   }
+}
+
+class _MicrophonePainter extends CustomPainter {
+  const _MicrophonePainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final stroke = Paint()
+      ..color = AppColors.white
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..strokeWidth = 2;
+    canvas.save();
+    canvas.scale(size.width / 80);
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        const Rect.fromLTWH(28, 2, 24, 46),
+        const Radius.circular(4),
+      ),
+      stroke,
+    );
+    canvas.drawPath(
+      Path()
+        ..moveTo(11, 35)
+        ..cubicTo(11, 74, 69, 74, 69, 35)
+        ..moveTo(40, 64)
+        ..lineTo(40, 77)
+        ..moveTo(28, 77)
+        ..lineTo(52, 77),
+      stroke,
+    );
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_MicrophonePainter oldDelegate) => false;
 }

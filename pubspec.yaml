@@ -11,6 +11,9 @@ dependencies:
     sdk: flutter
   flutter_localizations:
     sdk: flutter
+  gap: ^3.1.0
+  shared_preferences: ^2.5.6
+  speech_to_text: ^7.5.0
 
 dev_dependencies:
   flutter_test:

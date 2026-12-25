@@ -36,7 +36,7 @@ class ArchiveCustomerDialog extends StatelessWidget {
       iconBackground: AppColors.paidContainer,
       title: 'أرشفة العميل؟',
       message:
-          'سينتقل ${customer.name} إلى الأرشيف في هذه المعاينة\nوسيظل سجل المعاملات ظاهرًا',
+          'سينتقل ${customer.name} إلى الأرشيف\nوسيظل سجل المعاملات ظاهرًا',
       primaryLabel: 'نعم، أرشفة',
       onPrimary: () => Navigator.pop(context, ArchiveAction.archive),
     );

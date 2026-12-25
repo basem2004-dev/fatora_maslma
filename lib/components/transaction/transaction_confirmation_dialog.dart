@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../models/transaction_type.dart';
+import '../common/custom_button.dart';
 import 'transaction_summary_dialog.dart';
 
 class TransactionConfirmationDialog extends StatelessWidget {
@@ -10,30 +11,34 @@ class TransactionConfirmationDialog extends StatelessWidget {
     required this.type,
     required this.amount,
     required this.description,
+    required this.balanceAfter,
   });
 
   final String customerName;
   final TransactionType type;
   final String amount;
   final String description;
+  final String? balanceAfter;
 
   @override
   Widget build(BuildContext context) {
     return TransactionSummaryDialog(
       title: 'تأكيد المعاملة',
-      subtitle: 'معاينة فقط، لن تُحفظ المعاملة',
+      subtitle: 'راجع البيانات قبل حفظ المعاملة',
+      balanceAfter: balanceAfter,
       customerName: customerName,
       type: type,
       amount: amount,
       description: description,
       actions: [
-        FilledButton(
-          onPressed: () => Navigator.pop(context, true),
-          child: const Text('تأكيد المعاينة'),
+        CustomButton(
+          text: 'تأكيد الحفظ',
+          onTap: () => Navigator.pop(context, true),
         ),
-        OutlinedButton(
-          onPressed: () => Navigator.pop(context, false),
-          child: const Text('رجوع للتعديل'),
+        CustomButton(
+          text: 'رجوع للتعديل',
+          outlined: true,
+          onTap: () => Navigator.pop(context, false),
         ),
       ],
     );

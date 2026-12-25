@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:gap/gap.dart';
 
 import '../../core/theme/app_text_styles.dart';
+import '../common/custom_text.dart';
 
 class TransactionFieldError extends StatelessWidget {
   const TransactionFieldError({super.key, required this.message});
@@ -17,11 +19,12 @@ class TransactionFieldError extends StatelessWidget {
         child: Row(
           children: [
             Icon(Icons.warning_amber_rounded, size: 22, color: color),
-            const SizedBox(width: 8),
+            const Gap(8),
             Expanded(
-              child: Text(
-                message,
-                style: AppTextStyles.navigationLabel.copyWith(color: color),
+              child: CustomText(
+                text: message,
+                style: AppTextStyles.navigationLabel,
+                color: color,
               ),
             ),
           ],

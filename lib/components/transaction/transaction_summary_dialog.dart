@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:gap/gap.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../core/utils/date_formatter.dart';
 import '../../models/transaction_type.dart';
+import '../common/custom_text.dart';
 import 'transaction_style.dart';
 
 class TransactionSummaryDialog extends StatelessWidget {
@@ -61,17 +63,17 @@ class TransactionSummaryDialog extends StatelessWidget {
                 size: 44,
               ),
             ),
-            const SizedBox(height: 12),
-            Text(
-              title,
+            const Gap(12),
+            CustomText(
+              text: title,
               style: AppTextStyles.screenTitle,
               textAlign: TextAlign.center,
             ),
             if (subtitle != null) ...[
-              const SizedBox(height: 8),
-              Text(subtitle!, style: AppTextStyles.navigationLabel),
+              const Gap(8),
+              CustomText(text: subtitle!, style: AppTextStyles.navigationLabel),
             ],
-            const SizedBox(height: 16),
+            const Gap(16),
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
@@ -79,57 +81,70 @@ class TransactionSummaryDialog extends StatelessWidget {
                 borderRadius: BorderRadius.circular(20),
               ),
               child: Column(
-                spacing: 6,
                 children: [
                   _ReviewRow(label: 'العميل', value: customerName),
+                  const Gap(6),
                   _ReviewRow(
                     label: 'النوع',
                     value: TransactionStyle.label(type),
                     color: TransactionStyle.reviewColor(type, colors),
                   ),
+                  const Gap(6),
                   _ReviewRow(
                     label: 'المبلغ',
                     value: '$amount ₪',
                     isNumeric: true,
                   ),
+                  const Gap(6),
                   _ReviewRow(
                     label: 'الرصيد بعد العملية',
                     value: balanceAfter == null ? '—' : '$balanceAfter ₪',
                     isNumeric: true,
                   ),
                   if (date != null) ...[
+                    const Gap(6),
                     _ReviewRow(
                       label: 'التاريخ',
                       value: DateFormatter.dayMonthYear(date),
                       isNumeric: true,
                     ),
+                    const Gap(6),
                     _ReviewRow(
                       label: 'الوقت',
                       value: TimeOfDay.fromDateTime(date).format(context),
                     ),
                   ],
-                  if (description.isNotEmpty)
+                  if (description.isNotEmpty) ...[
+                    const Gap(6),
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         const Divider(),
-                        const Text(
-                          'الوصف',
+                        const CustomText(
+                          text: 'الوصف',
                           style: AppTextStyles.navigationLabel,
                         ),
-                        Text(description, style: AppTextStyles.fieldLabel),
+                        CustomText(
+                          text: description,
+                          style: AppTextStyles.fieldLabel,
+                        ),
                       ],
                     ),
+                  ],
                 ],
               ),
             ),
-            const SizedBox(height: 24),
+            const Gap(24),
             SizedBox(
               width: 193,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: 12,
-                children: actions,
+                children: [
+                  for (var i = 0; i < actions.length; i++) ...[
+                    if (i > 0) const Gap(12),
+                    actions[i],
+                  ],
+                ],
               ),
             ),
           ],
@@ -154,17 +169,27 @@ class _ReviewRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final valueText = CustomText(
+      text: value,
+      textAlign: TextAlign.left,
+      textDirection: isNumeric ? TextDirection.ltr : TextDirection.rtl,
+      style: AppTextStyles.transactionType,
+      color: color,
+    );
     return Row(
       children: [
-        Expanded(child: Text(label, style: AppTextStyles.navigationLabel)),
-        const SizedBox(width: 8),
         Expanded(
-          child: Text(
-            value,
-            textAlign: TextAlign.left,
-            textDirection: isNumeric ? TextDirection.ltr : TextDirection.rtl,
-            style: AppTextStyles.transactionType.copyWith(color: color),
-          ),
+          child: CustomText(text: label, style: AppTextStyles.navigationLabel),
+        ),
+        const Gap(8),
+        Expanded(
+          child: isNumeric
+              ? FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: valueText,
+                )
+              : valueText,
         ),
       ],
     );

@@ -1,16 +1,25 @@
 import 'package:flutter/material.dart';
+import 'package:gap/gap.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../models/customer_model.dart';
+import '../common/custom_button.dart';
+import '../common/custom_text.dart';
+import '../common/empty_state.dart';
 import 'customer_card.dart';
 import 'customer_search_field.dart';
 
 class CustomerPickerSheet extends StatefulWidget {
-  const CustomerPickerSheet({super.key, required this.customers});
+  const CustomerPickerSheet({
+    super.key,
+    required this.customers,
+    required this.onAddCustomer,
+  });
 
   final List<CustomerModel> customers;
+  final Future<CustomerModel?> Function() onAddCustomer;
 
   @override
   State<CustomerPickerSheet> createState() => _CustomerPickerSheetState();
@@ -18,6 +27,13 @@ class CustomerPickerSheet extends StatefulWidget {
 
 class _CustomerPickerSheetState extends State<CustomerPickerSheet> {
   String _query = '';
+
+  Future<void> _addCustomer() async {
+    FocusScope.of(context).unfocus();
+    final customer = await widget.onAddCustomer();
+    if (!mounted || customer == null) return;
+    Navigator.pop(context, customer);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -52,12 +68,12 @@ class _CustomerPickerSheetState extends State<CustomerPickerSheet> {
                           borderRadius: BorderRadius.circular(8),
                         ),
                       ),
-                      const SizedBox(height: 14),
+                      const Gap(14),
                       Row(
                         children: [
                           const Expanded(
-                            child: Text(
-                              'اختر العميل',
+                            child: CustomText(
+                              text: 'اختر العميل',
                               style: AppTextStyles.screenTitle,
                             ),
                           ),
@@ -68,7 +84,7 @@ class _CustomerPickerSheetState extends State<CustomerPickerSheet> {
                           ),
                         ],
                       ),
-                      const SizedBox(height: 8),
+                      const Gap(8),
                       CustomerSearchField(
                         hint: 'ابحث بالاسم',
                         onChanged: (value) =>
@@ -79,12 +95,18 @@ class _CustomerPickerSheetState extends State<CustomerPickerSheet> {
                 ),
               ),
               if (results.isEmpty)
-                const SliverToBoxAdapter(
-                  child: Padding(
-                    padding: EdgeInsets.all(24),
-                    child: Text(
-                      'لا يوجد عميل بهذا الاسم',
-                      textAlign: TextAlign.center,
+                SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: EmptyState(
+                    icon: Icons.search_rounded,
+                    radius: 46,
+                    title: 'لا يوجد عميل بهذا الاسم',
+                    action: CustomButton(
+                      text: 'إضافة عميل جديد',
+                      onTap: _addCustomer,
+                      textStyle: AppTextStyles.sectionTitle,
+                      width: 170,
+                      height: 48,
                     ),
                   ),
                 )
@@ -93,7 +115,7 @@ class _CustomerPickerSheetState extends State<CustomerPickerSheet> {
                   padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
                   sliver: SliverList.separated(
                     itemCount: results.length,
-                    separatorBuilder: (_, _) => const SizedBox(height: 10),
+                    separatorBuilder: (_, _) => const Gap(10),
                     itemBuilder: (context, index) {
                       final customer = results[index];
                       return CustomerCard(

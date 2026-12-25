@@ -1,18 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:gap/gap.dart';
 
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_text_styles.dart';
+import '../common/custom_text.dart';
 
 class TransactionAmountField extends StatefulWidget {
   const TransactionAmountField({
     super.key,
     required this.controller,
-    required this.onChanged,
+    this.onChanged,
   });
 
   final TextEditingController controller;
-  final ValueChanged<String> onChanged;
+  final ValueChanged<String>? onChanged;
 
   @override
   State<TransactionAmountField> createState() => _TransactionAmountFieldState();
@@ -20,8 +22,9 @@ class TransactionAmountField extends StatefulWidget {
 
 class _TransactionAmountFieldState extends State<TransactionAmountField> {
   final _focusNode = FocusNode();
+  // نسمح بثلاثة أرقام بعد الفاصلة حتى لا يتحول 1,000 إلى 1,00.
   static final _amountPattern = RegExp(
-    r'^[0-9٠-٩۰-۹]*([.,٫،][0-9٠-٩۰-۹]{0,2})?$',
+    r'^[0-9٠-٩۰-۹]*([,،٬][0-9٠-٩۰-۹]{0,3})*([.٫][0-9٠-٩۰-۹]{0,2})?$',
   );
 
   TextEditingValue _formatAmount(
@@ -45,16 +48,20 @@ class _TransactionAmountFieldState extends State<TransactionAmountField> {
       children: [
         Row(
           children: [
-            Text(
-              '*  ',
-              style: AppTextStyles.fieldLabel.copyWith(color: colors.error),
+            CustomText(
+              text: '*  ',
+              weight: FontWeight.w600,
+              color: colors.error,
             ),
             const Expanded(
-              child: Text('المبلغ بالشيكل', style: AppTextStyles.fieldLabel),
+              child: CustomText(
+                text: 'المبلغ بالشيكل',
+                style: AppTextStyles.fieldLabel,
+              ),
             ),
           ],
         ),
-        const SizedBox(height: 10),
+        const Gap(10),
         GestureDetector(
           onTap: _focusNode.requestFocus,
           behavior: HitTestBehavior.opaque,
@@ -105,8 +112,11 @@ class _TransactionAmountFieldState extends State<TransactionAmountField> {
                       ),
                     ),
                   ),
-                  const SizedBox(width: 6),
-                  const Text('₪', style: AppTextStyles.sectionTitle),
+                  const Gap(6),
+                  const CustomText(
+                    text: '₪',
+                    style: AppTextStyles.sectionTitle,
+                  ),
                 ],
               ),
             ),

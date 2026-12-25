@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:gap/gap.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../models/customer_model.dart';
+import '../common/custom_text.dart';
 
 class TransactionCustomerField extends StatelessWidget {
   const TransactionCustomerField({
@@ -46,38 +48,41 @@ class TransactionCustomerField extends StatelessWidget {
               children: [
                 if (selected == null)
                   const Expanded(
-                    child: Text('اختر العميل', style: AppTextStyles.body),
+                    child: CustomText(
+                      text: 'اختر العميل',
+                      style: AppTextStyles.body,
+                    ),
                   )
                 else ...[
                   CircleAvatar(
                     radius: 18,
                     backgroundColor: AppColors.mint,
                     foregroundColor: AppColors.lightTextPrimary,
-                    child: Text(
-                      selected.name.characters.first,
+                    child: CustomText(
+                      text: selected.name.characters.first,
                       style: AppTextStyles.customerName,
                     ),
                   ),
-                  const SizedBox(width: 12),
+                  const Gap(12),
                   Expanded(
                     flex: 3,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          selected.name,
+                        CustomText(
+                          text: selected.name,
                           style: AppTextStyles.customerName,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
-                        Text(
-                          'الرصيد الحالي',
+                        CustomText(
+                          text: 'الرصيد الحالي',
                           style: Theme.of(context).textTheme.bodySmall,
                         ),
                       ],
                     ),
                   ),
-                  const SizedBox(width: 8),
+                  const Gap(8),
                   Expanded(
                     flex: 2,
                     child: FittedBox(
@@ -101,7 +106,7 @@ class TransactionCustomerField extends StatelessWidget {
                   ),
                 ],
                 if (onTap != null) ...[
-                  const SizedBox(width: 8),
+                  const Gap(8),
                   Icon(
                     Icons.keyboard_arrow_down_rounded,
                     color: colors.onSurfaceVariant,

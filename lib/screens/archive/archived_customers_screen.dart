@@ -1,14 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:gap/gap.dart';
 
-import '../../core/theme/app_spacing.dart';
-
+import '../../components/common/custom_text.dart';
 import '../../components/common/empty_state.dart';
 import '../../components/customer/archive_notice.dart';
 import '../../components/customer/customer_card.dart';
+import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../models/customer_model.dart';
 
-class ArchivedCustomersScreen extends StatelessWidget {
+class ArchivedCustomersScreen extends StatefulWidget {
   const ArchivedCustomersScreen({
     super.key,
     required this.customers,
@@ -17,11 +18,44 @@ class ArchivedCustomersScreen extends StatelessWidget {
   });
 
   final List<CustomerModel> customers;
-  final ValueChanged<CustomerModel> onCustomerTap;
-  final ValueChanged<CustomerModel> onRestore;
+  final Future<bool> Function(CustomerModel) onCustomerTap;
+  final Future<bool> Function(CustomerModel) onRestore;
+
+  @override
+  State<ArchivedCustomersScreen> createState() =>
+      _ArchivedCustomersScreenState();
+}
+
+class _ArchivedCustomersScreenState extends State<ArchivedCustomersScreen> {
+  bool _busy = false;
+
+  Future<void> _handleAction(Future<bool> Function() action) async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    try {
+      final restored = await action();
+      if (mounted && restored) Navigator.pop(context);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
+    return PopScope(
+      canPop: !_busy,
+      child: Scaffold(
+        appBar: AppBar(
+          title: const CustomText(text: 'العملاء المؤرشفون'),
+          toolbarHeight: AppSpacing.appBarHeight,
+        ),
+        body: SafeArea(top: false, child: _buildCustomers(context)),
+      ),
+    );
+  }
+
+  Widget _buildCustomers(BuildContext context) {
+    final customers = widget.customers;
     if (customers.isEmpty) {
       return const EmptyState(
         icon: Icons.inventory_2_outlined,
@@ -46,12 +80,11 @@ class ArchivedCustomersScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 const ArchiveNotice(),
-                const SizedBox(height: 26),
-                Text(
-                  'مؤرشفون ($count)',
-                  style: AppTextStyles.sectionTitle.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
+                const Gap(26),
+                CustomText(
+                  text: 'مؤرشفون ($count)',
+                  style: AppTextStyles.sectionTitle,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
               ],
             ),
@@ -66,13 +99,15 @@ class ArchivedCustomersScreen extends StatelessWidget {
           ),
           sliver: SliverList.separated(
             itemCount: customers.length,
-            separatorBuilder: (_, _) => const SizedBox(height: 20),
+            separatorBuilder: (_, _) => const Gap(20),
             itemBuilder: (_, index) {
               final customer = customers[index];
               return CustomerCard(
                 customer: customer,
-                onTap: () => onCustomerTap(customer),
-                onRestore: () => onRestore(customer),
+                onTap: () =>
+                    _handleAction(() => widget.onCustomerTap(customer)),
+                onRestore: () =>
+                    _handleAction(() => widget.onRestore(customer)),
               );
             },
           ),

@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:gap/gap.dart';
 
 import '../../core/theme/app_spacing.dart';
-
 import '../../core/theme/app_text_styles.dart';
 import '../../models/transaction_type.dart';
+import '../common/custom_text_field.dart';
+import '../common/custom_text.dart';
 
 class TransactionDescriptionField extends StatelessWidget {
   const TransactionDescriptionField({
@@ -13,29 +15,30 @@ class TransactionDescriptionField extends StatelessWidget {
   });
 
   final TextEditingController controller;
-  final TransactionType type;
+  final TransactionType? type;
 
   @override
   Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const Text('الوصف (اختياري)', style: AppTextStyles.fieldLabel),
-        const SizedBox(height: 10),
+        const CustomText(
+          text: 'الوصف (اختياري)',
+          style: AppTextStyles.fieldLabel,
+        ),
+        const Gap(10),
         Semantics(
           label: 'الوصف (اختياري)',
-          child: TextField(
+          child: CustomTextField(
             controller: controller,
+            minLines: 1,
+            maxLines: 3,
+            minHeight: AppSpacing.controlHeight,
             textInputAction: TextInputAction.done,
             style: AppTextStyles.body,
-            decoration: InputDecoration(
-              hintText: type == TransactionType.payment
-                  ? 'ملاحظة على الدفعة'
-                  : 'مثال: سكر وأرز وزيت',
-              constraints: const BoxConstraints(
-                minHeight: AppSpacing.controlHeight,
-              ),
-            ),
+            hint: type == TransactionType.payment
+                ? 'ملاحظة على الدفعة'
+                : 'اكتب وصف المعاملة',
           ),
         ),
       ],

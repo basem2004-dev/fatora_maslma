@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../models/transaction_model.dart';
+import '../common/custom_button.dart';
 import 'transaction_summary_dialog.dart';
 
 class TransactionDetailsDialog extends StatelessWidget {
@@ -20,17 +21,14 @@ class TransactionDetailsDialog extends StatelessWidget {
       customerName: customerName,
       type: transaction.type,
       amount: transaction.amount,
-      // نعرض الرصيد وقت تسجيل المعاملة حتى لو تغيّر رصيد العميل بعدها.
+      // الرصيد وقت المعاملة وليس الرصيد الحالي.
       balanceAfter: transaction.balanceAfter,
       createdAt: transaction.createdAt,
       description: transaction.description.isEmpty
           ? 'لا يوجد وصف'
           : transaction.description,
       actions: [
-        FilledButton(
-          onPressed: () => Navigator.pop(context),
-          child: const Text('إغلاق'),
-        ),
+        CustomButton(text: 'إغلاق', onTap: () => Navigator.pop(context)),
       ],
     );
   }

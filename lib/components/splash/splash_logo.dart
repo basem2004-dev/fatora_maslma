@@ -23,8 +23,7 @@ class SplashLogo extends StatelessWidget {
             ? 'assets/images/fatora_logo_dark.png'
             : 'assets/images/fatora_logo_light.png',
         width: size * (isDark ? 168 : 160) / 214,
-        semanticLabel: isDark ? null : 'فاتورة',
-        excludeFromSemantics: isDark,
+        excludeFromSemantics: true,
       ),
     );
   }

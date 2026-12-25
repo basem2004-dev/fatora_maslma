@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:gap/gap.dart';
 
 import '../../core/theme/app_text_styles.dart';
+import '../common/custom_text.dart';
+import '../common/custom_text_field.dart';
 
 class CustomerFormField extends StatelessWidget {
   const CustomerFormField({
@@ -33,17 +36,20 @@ class CustomerFormField extends StatelessWidget {
         Row(
           children: [
             if (isRequired)
-              Text(
-                '*  ',
-                style: AppTextStyles.fieldLabel.copyWith(color: colors.error),
+              CustomText(
+                text: '*  ',
+                weight: FontWeight.w600,
+                color: colors.error,
               ),
-            Expanded(child: Text(label, style: AppTextStyles.fieldLabel)),
+            Expanded(
+              child: CustomText(text: label, style: AppTextStyles.fieldLabel),
+            ),
           ],
         ),
-        const SizedBox(height: 10),
+        const Gap(10),
         Semantics(
           label: label,
-          child: TextFormField(
+          child: CustomTextField(
             controller: controller,
             validator: validator,
             autovalidateMode: AutovalidateMode.onUserInteractionIfError,
@@ -52,21 +58,15 @@ class CustomerFormField extends StatelessWidget {
                 ? TextInputAction.done
                 : TextInputAction.next,
             textDirection: isPhone ? TextDirection.ltr : TextDirection.rtl,
-            onFieldSubmitted: onSubmitted,
+            onSubmitted: onSubmitted,
             style: AppTextStyles.customerName,
-            decoration: InputDecoration(
-              hintText: hint,
-              hintTextDirection: TextDirection.rtl,
-              contentPadding: editing
-                  ? const EdgeInsets.symmetric(horizontal: 24, vertical: 16)
-                  : null,
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(16),
-                borderSide: editing
-                    ? BorderSide(color: colors.outlineVariant, width: 3)
-                    : BorderSide(color: colors.outline, width: 0.5),
-              ),
-            ),
+            hint: hint,
+            contentPadding: editing
+                ? const EdgeInsets.symmetric(horizontal: 24, vertical: 16)
+                : const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
+            side: editing
+                ? BorderSide(color: colors.outlineVariant, width: 3)
+                : BorderSide(color: colors.outline, width: 0.5),
             errorBuilder: (context, message) => Row(
               children: [
                 Icon(
@@ -74,13 +74,12 @@ class CustomerFormField extends StatelessWidget {
                   size: 22,
                   color: colors.error,
                 ),
-                const SizedBox(width: 8),
+                const Gap(8),
                 Expanded(
-                  child: Text(
-                    message,
-                    style: AppTextStyles.fieldLabel.copyWith(
-                      color: colors.error,
-                    ),
+                  child: CustomText(
+                    text: message,
+                    weight: FontWeight.w600,
+                    color: colors.error,
                   ),
                 ),
               ],

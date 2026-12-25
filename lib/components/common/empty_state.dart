@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:gap/gap.dart';
 
 import '../../core/theme/app_colors.dart';
-import '../../core/theme/app_text_styles.dart';
+import 'custom_text.dart';
 
 class EmptyState extends StatelessWidget {
   const EmptyState({
@@ -42,25 +43,23 @@ class EmptyState extends StatelessWidget {
                 color: isDark ? AppColors.mint : AppColors.primary,
               ),
             ),
-            const SizedBox(height: 24),
-            Text(
-              title,
+            const Gap(24),
+            CustomText(
+              text: title,
               textAlign: TextAlign.center,
               style: theme.textTheme.titleLarge,
             ),
             if (description != null) ...[
-              const SizedBox(height: 8),
-              Text(
-                description!,
+              const Gap(8),
+              CustomText(
+                text: description!,
                 textAlign: TextAlign.center,
-                style: AppTextStyles.body.copyWith(
-                  color: isDark
-                      ? AppColors.darkTextSecondary
-                      : AppColors.lightOutline,
-                ),
+                color: isDark
+                    ? AppColors.darkTextSecondary
+                    : AppColors.lightOutline,
               ),
             ],
-            if (action != null) ...[const SizedBox(height: 32), action!],
+            if (action != null) ...[const Gap(32), action!],
           ],
         ),
       ),

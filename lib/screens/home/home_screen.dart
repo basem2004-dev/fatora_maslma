@@ -1,11 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:gap/gap.dart';
 
-import '../../core/theme/app_spacing.dart';
-
-import 'package:flutter/services.dart';
-
-import '../../components/home/balance_summary_card.dart';
-import '../../components/home/quick_actions.dart';
+import '../../components/common/custom_button.dart';
+import '../../components/home/home_summary_card.dart';
+import '../../components/home/home_voice_button.dart';
 import '../../components/home/recent_transactions.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
@@ -14,97 +12,94 @@ import '../../models/recent_transaction.dart';
 class HomeScreen extends StatelessWidget {
   const HomeScreen({
     super.key,
-    required this.onCustomersTap,
-    required this.onArchiveTap,
-    required this.onAddCustomerTap,
-    required this.onRecordTransactionTap,
-    required this.activeCustomerCount,
     required this.totalDebt,
+    required this.todaySales,
     required this.recentTransactions,
+    required this.onVoiceTap,
+    required this.onManualTap,
+    required this.onRetry,
   });
 
-  final VoidCallback onCustomersTap;
-  final VoidCallback onArchiveTap;
-  final VoidCallback onAddCustomerTap;
-  final VoidCallback onRecordTransactionTap;
-  final int activeCustomerCount;
   final String totalDebt;
+  final String? todaySales;
   final List<RecentTransaction> recentTransactions;
+  final VoidCallback onVoiceTap;
+  final VoidCallback onManualTap;
+  final VoidCallback onRetry;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-    final headerColor = isDark ? theme.colorScheme.surface : AppColors.primary;
+    final buttonColor = Theme.of(context).colorScheme.onPrimaryContainer;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final compact = constraints.maxHeight < 600;
+        return SingleChildScrollView(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: constraints.maxHeight),
+            child: Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: constraints.maxWidth < 360 ? 16 : 20,
+                vertical: compact ? 12 : 20,
+              ),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _buildSummary(context),
+                  Padding(
+                    padding: EdgeInsets.symmetric(vertical: compact ? 14 : 22),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        HomeVoiceButton(onTap: onVoiceTap, compact: compact),
+                        Gap(compact ? 8 : 12),
+                        CustomButton(
+                          text: 'تسجيل معاملة يدويًا',
+                          onTap: onManualTap,
+                          outlined: true,
+                          textColor: buttonColor,
+                          side: BorderSide(color: buttonColor),
+                          height: 48,
+                          textStyle: AppTextStyles.sectionTitle,
+                          icon: Icons.edit_outlined,
+                          iconSize: 20,
+                        ),
+                      ],
+                    ),
+                  ),
+                  RecentTransactions(
+                    transactions: recentTransactions,
+                    onRetry: todaySales == null ? onRetry : null,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
 
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.light,
-      child: ListView(
-        padding: EdgeInsets.zero,
+  Widget _buildSummary(BuildContext context) {
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          ColoredBox(
-            color: headerColor,
-            child: SafeArea(
-              bottom: false,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(32, 16, 32, 24),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'معاينة ببيانات تجريبية',
-                      style: AppTextStyles.body.copyWith(
-                        color: AppColors.white,
-                      ),
-                    ),
-                    Text(
-                      'فاتورة',
-                      style: AppTextStyles.splashTitle.copyWith(
-                        color: AppColors.white,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+          Expanded(
+            child: HomeSummaryCard(
+              title: 'إجمالي مبيعات اليوم',
+              amount: todaySales ?? '—',
+              icon: Icons.point_of_sale_outlined,
+              accentColor: Theme.of(context).colorScheme.onPrimaryContainer,
             ),
           ),
-          // تمتد الترويسة خلف أعلى البطاقة فقط مهما تغيّر ارتفاع النص.
-          Stack(
-            children: [
-              Container(height: 32, color: headerColor),
-              Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.pageHorizontal,
-                ),
-                child: BalanceSummaryCard(
-                  totalDebt: totalDebt,
-                  activeCustomerCount: activeCustomerCount,
-                ),
-              ),
-            ],
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.pageHorizontal,
-              vertical: 24,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const Text(
-                  'ماذا تريد أن تفعل؟',
-                  style: AppTextStyles.sectionTitle,
-                ),
-                const SizedBox(height: 22),
-                QuickActions(
-                  onRecordTransactionTap: onRecordTransactionTap,
-                  onAddCustomerTap: onAddCustomerTap,
-                  onCustomersTap: onCustomersTap,
-                  onArchiveTap: onArchiveTap,
-                ),
-                const SizedBox(height: 16),
-                RecentTransactions(transactions: recentTransactions),
-              ],
+          const Gap(12),
+          Expanded(
+            child: HomeSummaryCard(
+              title: 'إجمالي الديون',
+              amount: totalDebt,
+              icon: Icons.receipt_long_outlined,
+              accentColor: AppColors.debt,
             ),
           ),
         ],

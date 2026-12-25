@@ -3,14 +3,25 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:gap/gap.dart';
 
+import '../../components/common/custom_text.dart';
 import '../../components/splash/splash_logo.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../main/main_screen.dart';
 
+void _ignoreThemeMode(ThemeMode mode) {}
+
 class SplashScreen extends StatefulWidget {
-  const SplashScreen({super.key});
+  const SplashScreen({
+    super.key,
+    this.themeMode = ThemeMode.system,
+    this.onThemeModeChanged = _ignoreThemeMode,
+  });
+
+  final ThemeMode themeMode;
+  final ValueChanged<ThemeMode> onThemeModeChanged;
 
   @override
   State<SplashScreen> createState() => _SplashScreenState();
@@ -25,7 +36,12 @@ class _SplashScreenState extends State<SplashScreen> {
     _timer = Timer(const Duration(seconds: 2), () {
       if (!mounted) return;
       Navigator.of(context).pushReplacement(
-        MaterialPageRoute<void>(builder: (context) => const MainScreen()),
+        MaterialPageRoute<void>(
+          builder: (context) => MainScreen(
+            themeMode: widget.themeMode,
+            onThemeModeChanged: widget.onThemeModeChanged,
+          ),
+        ),
       );
     });
   }
@@ -50,7 +66,6 @@ class _SplashScreenState extends State<SplashScreen> {
         body: SafeArea(
           child: LayoutBuilder(
             builder: (context, constraints) {
-              // نحافظ على نسب التصميم ونصغّر الشعار على الشاشات القصيرة.
               final scale = math.min(
                 1.0,
                 math.min(
@@ -76,29 +91,25 @@ class _SplashScreenState extends State<SplashScreen> {
                         Column(
                           children: [
                             SplashLogo(isDark: isDark, size: 214 * scale),
-                            if (isDark) ...[
-                              SizedBox(height: 40 * scale),
-                              Text(
-                                'فاتورة',
-                                style: AppTextStyles.splashTitle.copyWith(
-                                  color: AppColors.white,
-                                ),
-                              ),
-                              SizedBox(height: 14 * scale),
-                            ] else
-                              SizedBox(height: 104 * scale),
-                            Text(
-                              'دفتر ديونك بين إيديك',
+                            Gap(40 * scale),
+                            CustomText(
+                              text: 'فاتورة',
+                              style: AppTextStyles.splashTitle,
+                              color: AppColors.white,
+                            ),
+                            Gap(14 * scale),
+                            CustomText(
+                              text: 'دفتر ديونك بين إيديك',
                               textAlign: TextAlign.center,
                               style: messageStyle.copyWith(
                                 color: AppColors.white.withValues(alpha: 0.81),
                               ),
                             ),
-                            const SizedBox(height: 24),
+                            const Gap(24),
                           ],
                         ),
-                        Text(
-                          'يعمل بدون إنترنت',
+                        CustomText(
+                          text: 'يعمل بدون إنترنت',
                           textAlign: TextAlign.center,
                           style: messageStyle,
                         ),

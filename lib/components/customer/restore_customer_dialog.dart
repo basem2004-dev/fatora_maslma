@@ -22,7 +22,7 @@ class RestoreCustomerDialog extends StatelessWidget {
       iconColor: AppColors.primary,
       iconBackground: AppColors.mint,
       title: 'استعادة العميل؟',
-      message: 'سيعود $customerName إلى قائمة العملاء النشطين في هذه المعاينة',
+      message: 'سيعود $customerName إلى قائمة العملاء النشطين',
       primaryLabel: 'نعم، استعادة',
       onPrimary: () => Navigator.pop(context, true),
     );

@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-
-import '../../core/theme/app_spacing.dart';
+import 'package:gap/gap.dart';
 
 import '../../core/theme/app_colors.dart';
-import '../../core/theme/app_text_styles.dart';
+import '../../core/theme/app_spacing.dart';
+import '../common/custom_text.dart';
 
 class ArchiveNotice extends StatelessWidget {
   const ArchiveNotice({super.key, this.inDetails = false});
@@ -31,19 +31,17 @@ class ArchiveNotice extends StatelessWidget {
               size: 18,
               color: dark ? AppColors.paidContainer : AppColors.archiveIcon,
             ),
-            const SizedBox(width: 10),
+            const Gap(10),
           ],
           Flexible(
-            child: Text(
-              inDetails
+            child: CustomText(
+              text: inDetails
                   ? 'عميل مؤرشف - لا يمكن إضافة معاملات جديدة'
                   : 'هؤلاء العملاء لا تظهر لهم معاملات جديدة',
               textAlign: TextAlign.center,
-              style: AppTextStyles.body.copyWith(
-                color: dark
-                    ? AppColors.lightArchiveBackground
-                    : AppColors.archiveText,
-              ),
+              color: dark
+                  ? AppColors.lightArchiveBackground
+                  : AppColors.archiveText,
             ),
           ),
         ],

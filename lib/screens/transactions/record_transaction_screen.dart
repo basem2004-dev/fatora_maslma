@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:gap/gap.dart';
 
+import '../../components/common/custom_button.dart';
+import '../../components/common/feedback_snack_bar.dart';
 import '../../components/customer/customer_picker_sheet.dart';
 import '../../components/transaction/transaction_amount_field.dart';
 import '../../components/transaction/transaction_balance_preview.dart';
@@ -10,24 +13,36 @@ import '../../components/transaction/transaction_field_error.dart';
 import '../../components/transaction/transaction_type_selector.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_text_styles.dart';
+import '../../core/utils/shekel.dart';
 import '../../models/customer_model.dart';
 import '../../models/transaction_type.dart';
-import '../../models/voice_transaction.dart';
+import '../../repositories/fatora_repository.dart';
 import 'voice_transaction_screen.dart';
+import '../../components/common/custom_text.dart';
 
 class RecordTransactionScreen extends StatefulWidget {
   const RecordTransactionScreen({
     super.key,
     required this.customers,
     required this.onAddCustomer,
+    required this.repository,
     this.initialCustomer,
+    this.canChangeCustomer = false,
     this.initialType = TransactionType.debt,
+    this.initialAmount = '',
+    this.initialDescription = '',
+    this.notice = '',
   });
 
   final Iterable<CustomerModel> customers;
+  final FatoraRepository repository;
   final Future<CustomerModel?> Function() onAddCustomer;
   final CustomerModel? initialCustomer;
-  final TransactionType initialType;
+  final bool canChangeCustomer;
+  final TransactionType? initialType;
+  final String initialAmount;
+  final String initialDescription;
+  final String notice;
 
   @override
   State<RecordTransactionScreen> createState() =>
@@ -36,12 +51,21 @@ class RecordTransactionScreen extends StatefulWidget {
 
 class _RecordTransactionScreenState extends State<RecordTransactionScreen> {
   final _formKey = GlobalKey<FormState>();
+  bool _saving = false;
   final _customerKey = GlobalKey<FormFieldState<CustomerModel>>();
-  final _amountKey = GlobalKey<FormFieldState<String>>();
-  late CustomerModel? _selectedCustomer = widget.initialCustomer;
-  late TransactionType _selectedType = widget.initialType;
+  CustomerModel? _selectedCustomer;
+  TransactionType? _selectedType;
   final _amountController = TextEditingController();
   final _descriptionController = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    _selectedCustomer = widget.initialCustomer;
+    _selectedType = widget.initialType;
+    _amountController.text = widget.initialAmount;
+    _descriptionController.text = widget.initialDescription;
+  }
 
   @override
   void dispose() {
@@ -50,72 +74,63 @@ class _RecordTransactionScreenState extends State<RecordTransactionScreen> {
     super.dispose();
   }
 
+  Future<void> _dictateDescription() async {
+    final words = await VoiceTransactionScreen.show(
+      context,
+      descriptionOnly: true,
+    );
+    if (!mounted || words == null || words.isEmpty) return;
+
+    final current = _descriptionController.text.trimRight();
+    final text = current.isEmpty ? words : '$current $words';
+    _descriptionController.value = TextEditingValue(
+      text: text,
+      selection: TextSelection.collapsed(offset: text.length),
+    );
+  }
+
   Future<void> _selectCustomer() async {
     FocusScope.of(context).unfocus();
     final theme = Theme.of(context);
-    final customer = widget.customers.isEmpty
-        ? await widget.onAddCustomer()
-        : await showModalBottomSheet<CustomerModel>(
-            context: context,
-            isScrollControlled: true,
-            useSafeArea: true,
-            clipBehavior: Clip.antiAlias,
-            backgroundColor: theme.brightness == Brightness.dark
-                ? theme.scaffoldBackgroundColor
-                : theme.colorScheme.surface,
-            shape: RoundedRectangleBorder(
-              borderRadius: const BorderRadius.vertical(
-                top: Radius.circular(48),
-              ),
-              side: BorderSide(color: theme.colorScheme.outline, width: 0.5),
-            ),
-            builder: (_) =>
-                CustomerPickerSheet(customers: widget.customers.toList()),
-          );
+    final CustomerModel? customer;
+    if (widget.customers.isEmpty) {
+      customer = await widget.onAddCustomer();
+    } else {
+      customer = await showModalBottomSheet<CustomerModel>(
+        context: context,
+        isScrollControlled: true,
+        useSafeArea: true,
+        clipBehavior: Clip.antiAlias,
+        backgroundColor: theme.brightness == Brightness.dark
+            ? theme.scaffoldBackgroundColor
+            : theme.colorScheme.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(48)),
+          side: BorderSide(color: theme.colorScheme.outline, width: 0.5),
+        ),
+        builder: (_) => CustomerPickerSheet(
+          customers: widget.customers.toList(),
+          onAddCustomer: widget.onAddCustomer,
+        ),
+      );
+    }
 
     if (!mounted || customer == null) return;
     _customerKey.currentState?.didChange(customer);
     setState(() => _selectedCustomer = customer);
   }
 
-  Future<void> _previewVoice() async {
-    FocusScope.of(context).unfocus();
-    if (widget.customers.isEmpty) {
-      await _selectCustomer();
-      if (!mounted || _selectedCustomer == null) return;
-    }
-
-    final result = await Navigator.push<VoiceResult>(
-      context,
-      MaterialPageRoute(
-        builder: (_) => VoiceTransactionScreen(
-          customer: _selectedCustomer ?? widget.customers.first,
-          description: _descriptionController.text.trim(),
-        ),
-      ),
-    );
-    if (!mounted || result == null) return;
-    if (result.confirmed) {
-      Navigator.pop(context, true);
-      return;
-    }
-
-    final draft = result.draft;
-    setState(() {
-      _selectedCustomer = draft.customer;
-      _selectedType = draft.type;
-      _amountController.text = draft.amount;
-    });
-    _customerKey.currentState?.didChange(draft.customer);
-    _amountKey.currentState?.didChange(draft.amount);
-  }
-
   String? _validateAmount(String? text) {
     final amount = text ?? '';
-    if (!RegExp(r'[1-9١-٩۱-۹]').hasMatch(amount) ||
-        RegExp(r'[.,٫،]$').hasMatch(amount)) {
+    if ((Shekel.parse(amount) ?? 0) <= 0) {
       return 'الرجاء إدخال مبلغ صحيح أكبر من صفر';
     }
+    final customer = _selectedCustomer;
+    final type = _selectedType;
+    if (customer == null || type == null) return null;
+
+    final balance = Shekel.preview(customer.balanceAgorot, type, amount);
+    if (balance == null) return 'المبلغ أكبر من الحد المسموح';
     return null;
   }
 
@@ -135,122 +150,189 @@ class _RecordTransactionScreenState extends State<RecordTransactionScreen> {
   }
 
   Future<void> _continue() async {
+    if (_saving) return;
     FocusScope.of(context).unfocus();
     if (!_validateForm()) return;
 
+    final customer = _selectedCustomer!;
+    final type = _selectedType!;
+    final amount = _amountController.text.trim();
+    final description = _descriptionController.text.trim();
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (_) => TransactionConfirmationDialog(
-        customerName: _selectedCustomer!.name,
-        type: _selectedType,
-        amount: _amountController.text.trim(),
-        description: _descriptionController.text.trim(),
+        customerName: customer.name,
+        type: type,
+        amount: Shekel.format(Shekel.parse(amount)!),
+        description: description,
+        balanceAfter: Shekel.preview(customer.balanceAgorot, type, amount),
       ),
     );
-    if (!mounted) return;
-    if (confirmed == true) Navigator.pop(context, true);
+    if (!mounted || confirmed != true) return;
+    setState(() => _saving = true);
+    try {
+      await widget.repository.addTransaction(
+        customer,
+        type,
+        amount,
+        description,
+      );
+      if (mounted) Navigator.pop(context, true);
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _saving = false);
+      showErrorSnackBar(
+        context,
+        'تعذّر حفظ المعاملة، حاول مرة أخرى',
+        error: error,
+      );
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('تسجيل معاملة'),
-        toolbarHeight: AppSpacing.appBarHeight,
-        leading: BackButton(onPressed: () => Navigator.pop(context)),
-        actions: [
-          IconButton(
-            tooltip: 'معاينة التسجيل بالصوت',
-            icon: const Icon(Icons.mic_none_rounded),
-            onPressed: _previewVoice,
+    final colors = Theme.of(context).colorScheme;
+    return PopScope(
+      canPop: !_saving,
+      child: AbsorbPointer(
+        absorbing: _saving,
+        child: Scaffold(
+          appBar: AppBar(
+            title: const CustomText(text: 'تسجيل معاملة'),
+            toolbarHeight: AppSpacing.appBarHeight,
+            leading: BackButton(onPressed: () => Navigator.pop(context)),
+            actions: [
+              IconButton(
+                tooltip: 'إملاء وصف المعاملة',
+                icon: const Icon(Icons.mic_none_rounded),
+                onPressed: _dictateDescription,
+              ),
+              const Gap(12),
+            ],
           ),
-          const SizedBox(width: 12),
-        ],
-      ),
-      body: SafeArea(
-        child: Form(
-          key: _formKey,
-          child: SingleChildScrollView(
-            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.pageHorizontal,
-              vertical: 36,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const Text('العميل', style: AppTextStyles.fieldLabel),
-                const SizedBox(height: 10),
-                FormField<CustomerModel>(
-                  key: _customerKey,
-                  initialValue: widget.initialCustomer,
-                  autovalidateMode: AutovalidateMode.onUserInteractionIfError,
-                  validator: (customer) =>
-                      customer == null ? 'الرجاء اختيار العميل' : null,
-                  builder: (field) => Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      if (widget.customers.isEmpty && field.value == null)
-                        FilledButton.icon(
-                          onPressed: _selectCustomer,
-                          icon: const Icon(Icons.person_add_alt_1_outlined),
-                          label: const Text('إضافة أول عميل'),
-                        )
-                      else
-                        TransactionCustomerField(
-                          customer: field.value,
-                          onTap: widget.initialCustomer == null
-                              ? _selectCustomer
-                              : null,
+          body: SafeArea(
+            child: Form(
+              key: _formKey,
+              child: SingleChildScrollView(
+                keyboardDismissBehavior:
+                    ScrollViewKeyboardDismissBehavior.onDrag,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.pageHorizontal,
+                  vertical: 36,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (widget.notice.isNotEmpty) ...[
+                      Container(
+                        padding: const EdgeInsets.all(14),
+                        decoration: BoxDecoration(
+                          color: colors.secondaryContainer,
+                          borderRadius: BorderRadius.circular(16),
                         ),
-                      if (field.hasError)
-                        TransactionFieldError(message: field.errorText!),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 20),
-                TransactionTypeSelector(
-                  selectedType: _selectedType,
-                  onChanged: (type) => setState(() => _selectedType = type),
-                ),
-                const SizedBox(height: 12),
-                FormField<String>(
-                  key: _amountKey,
-                  initialValue: _amountController.text,
-                  validator: _validateAmount,
-                  autovalidateMode: AutovalidateMode.onUserInteractionIfError,
-                  builder: (field) => Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      TransactionAmountField(
-                        controller: _amountController,
-                        onChanged: field.didChange,
+                        child: CustomText(
+                          text: widget.notice,
+                          color: colors.onSecondaryContainer,
+                        ),
                       ),
-                      if (field.hasError)
-                        TransactionFieldError(message: field.errorText!),
+                      const Gap(18),
                     ],
-                  ),
+                    const CustomText(
+                      text: 'العميل',
+                      style: AppTextStyles.fieldLabel,
+                    ),
+                    const Gap(10),
+                    FormField<CustomerModel>(
+                      key: _customerKey,
+                      initialValue: widget.initialCustomer,
+                      autovalidateMode:
+                          AutovalidateMode.onUserInteractionIfError,
+                      validator: (customer) =>
+                          customer == null ? 'الرجاء اختيار العميل' : null,
+                      builder: (field) => Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          if (widget.customers.isEmpty && field.value == null)
+                            CustomButton(
+                              text: 'إضافة أول عميل',
+                              onTap: _selectCustomer,
+                              icon: Icons.person_add_alt_1_outlined,
+                            )
+                          else
+                            TransactionCustomerField(
+                              customer: field.value,
+                              onTap:
+                                  widget.initialCustomer == null ||
+                                      widget.canChangeCustomer
+                                  ? _selectCustomer
+                                  : null,
+                            ),
+                          if (field.hasError)
+                            TransactionFieldError(message: field.errorText!),
+                        ],
+                      ),
+                    ),
+                    const Gap(20),
+                    FormField<TransactionType>(
+                      initialValue: widget.initialType,
+                      autovalidateMode:
+                          AutovalidateMode.onUserInteractionIfError,
+                      validator: (type) =>
+                          type == null ? 'الرجاء اختيار نوع المعاملة' : null,
+                      builder: (field) => Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          TransactionTypeSelector(
+                            selectedType: field.value,
+                            onChanged: (type) {
+                              field.didChange(type);
+                              setState(() => _selectedType = type);
+                            },
+                          ),
+                          if (field.hasError)
+                            TransactionFieldError(message: field.errorText!),
+                        ],
+                      ),
+                    ),
+                    const Gap(12),
+                    FormField<String>(
+                      initialValue: _amountController.text,
+                      validator: _validateAmount,
+                      autovalidateMode:
+                          AutovalidateMode.onUserInteractionIfError,
+                      builder: (field) => Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          TransactionAmountField(
+                            controller: _amountController,
+                            onChanged: field.didChange,
+                          ),
+                          if (field.hasError)
+                            TransactionFieldError(message: field.errorText!),
+                        ],
+                      ),
+                    ),
+                    const Gap(18),
+                    TransactionDescriptionField(
+                      controller: _descriptionController,
+                      type: _selectedType,
+                    ),
+                    const Gap(16),
+                    if (_selectedCustomer != null && _selectedType != null)
+                      TransactionBalancePreview(
+                        type: _selectedType!,
+                        balanceAgorot: _selectedCustomer!.balanceAgorot,
+                        amountController: _amountController,
+                      ),
+                    const Gap(40),
+                    CustomButton(
+                      text: _saving ? 'جارٍ الحفظ…' : 'متابعة',
+                      onTap: _saving ? null : _continue,
+                      height: AppSpacing.controlHeight,
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 18),
-                TransactionDescriptionField(
-                  controller: _descriptionController,
-                  type: _selectedType,
-                ),
-                const SizedBox(height: 16),
-                if (_selectedCustomer != null)
-                  TransactionBalancePreview(
-                    type: _selectedType,
-                    amountController: _amountController,
-                  ),
-                const SizedBox(height: 40),
-                FilledButton(
-                  onPressed: _continue,
-                  style: FilledButton.styleFrom(
-                    minimumSize: const Size(0, AppSpacing.controlHeight),
-                  ),
-                  child: const Text('متابعة'),
-                ),
-              ],
+              ),
             ),
           ),
         ),

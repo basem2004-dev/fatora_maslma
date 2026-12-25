@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:gap/gap.dart';
 
 import '../../core/theme/app_spacing.dart';
-
 import '../../core/theme/app_text_styles.dart';
 import '../../models/customer_model.dart';
 import 'transaction_card.dart';
 import 'transaction_details_dialog.dart';
+import '../common/custom_text.dart';
 
 class TransactionHistory extends StatelessWidget {
   const TransactionHistory({super.key, required this.customer});
@@ -27,9 +28,9 @@ class TransactionHistory extends StatelessWidget {
                 size: 44,
                 color: Theme.of(context).colorScheme.onPrimaryContainer,
               ),
-              const SizedBox(height: 18),
-              const Text(
-                'لا توجد معاملات بعد',
+              const Gap(18),
+              const CustomText(
+                text: 'لا توجد معاملات بعد',
                 style: AppTextStyles.sectionTitle,
               ),
             ],
@@ -50,8 +51,8 @@ class TransactionHistory extends StatelessWidget {
           SliverToBoxAdapter(
             child: Padding(
               padding: const EdgeInsets.only(bottom: 20),
-              child: Text(
-                'سجل المعاملات',
+              child: CustomText(
+                text: 'سجل المعاملات',
                 style: customer.isArchived
                     ? AppTextStyles.screenTitle
                     : AppTextStyles.sectionTitle,
@@ -60,7 +61,7 @@ class TransactionHistory extends StatelessWidget {
           ),
           SliverList.separated(
             itemCount: transactions.length,
-            separatorBuilder: (_, _) => const SizedBox(height: 10),
+            separatorBuilder: (_, _) => const Gap(10),
             itemBuilder: (context, index) {
               final transaction = transactions[index];
               return TransactionCard(

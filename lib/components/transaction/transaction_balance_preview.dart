@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:gap/gap.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_text_styles.dart';
+import '../../core/utils/shekel.dart';
 import '../../models/transaction_type.dart';
+import '../common/custom_text.dart';
 import 'transaction_style.dart';
 
 class TransactionBalancePreview extends StatelessWidget {
@@ -11,10 +14,12 @@ class TransactionBalancePreview extends StatelessWidget {
     super.key,
     required this.type,
     required this.amountController,
+    required this.balanceAgorot,
   });
 
   final TransactionType type;
   final TextEditingController amountController;
+  final int balanceAgorot;
 
   @override
   Widget build(BuildContext context) {
@@ -27,6 +32,7 @@ class TransactionBalancePreview extends StatelessWidget {
       valueListenable: amountController,
       builder: (context, value, _) {
         if (value.text.isEmpty) return const SizedBox.shrink();
+        final balance = Shekel.preview(balanceAgorot, type, value.text);
         return Container(
           constraints: const BoxConstraints(
             minHeight: AppSpacing.controlHeight,
@@ -40,23 +46,23 @@ class TransactionBalancePreview extends StatelessWidget {
             children: [
               Expanded(
                 flex: 3,
-                child: Text(
-                  'الرصيد بعد العملية',
-                  style: AppTextStyles.fieldLabel.copyWith(
-                    color: colors.onPrimaryContainer,
-                  ),
+                child: CustomText(
+                  text: 'الرصيد بعد العملية',
+                  weight: FontWeight.w600,
+                  color: colors.onPrimaryContainer,
                 ),
               ),
-              const SizedBox(width: 8),
+              const Gap(8),
               Expanded(
                 flex: 2,
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: AlignmentDirectional.centerEnd,
-                  child: Text(
-                    '—',
+                  child: CustomText(
+                    text: balance == null ? '—' : '$balance ₪',
                     textDirection: TextDirection.ltr,
-                    style: AppTextStyles.balance.copyWith(color: amountColor),
+                    style: AppTextStyles.balance,
+                    color: amountColor,
                   ),
                 ),
               ),

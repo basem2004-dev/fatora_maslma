@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:gap/gap.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../core/utils/date_formatter.dart';
 import '../../models/transaction_model.dart';
 import '../../models/transaction_type.dart';
+import '../common/custom_text.dart';
 import 'transaction_style.dart';
 
 class TransactionCard extends StatelessWidget {
@@ -22,24 +24,15 @@ class TransactionCard extends StatelessWidget {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final label = TransactionStyle.label(transaction.type, short: true);
-    String sign;
-    Color color;
-    switch (transaction.type) {
-      case TransactionType.debt:
-        sign = '+';
-        color = AppColors.debt;
-        break;
-      case TransactionType.payment:
-        sign = '-';
-        color = isDark ? AppColors.darkHelperText : AppColors.payment;
-        break;
-      case TransactionType.paid:
-        sign = '';
-        color = isDark ? AppColors.paidContainer : AppColors.paid;
-        break;
+    final sign = TransactionStyle.sign(transaction.type);
+    var color = TransactionStyle.reviewColor(
+      transaction.type,
+      theme.colorScheme,
+    );
+    if (transaction.type == TransactionType.payment) {
+      color = isDark ? AppColors.darkHelperText : AppColors.payment;
     }
     final amount = transaction.amount;
-    final style = AppTextStyles.transactionType.copyWith(color: color);
     final caption = theme.textTheme.bodySmall;
 
     return Card(
@@ -51,15 +44,19 @@ class TransactionCard extends StatelessWidget {
           child: Row(
             children: [
               Container(width: 3, height: 28, color: color),
-              const SizedBox(width: 12),
+              const Gap(12),
               Expanded(
                 flex: 3,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(label, style: style),
-                    Text(
-                      transaction.description.isEmpty
+                    CustomText(
+                      text: label,
+                      style: AppTextStyles.transactionType,
+                      color: color,
+                    ),
+                    CustomText(
+                      text: transaction.description.isEmpty
                           ? '–'
                           : transaction.description,
                       style: caption,
@@ -69,21 +66,22 @@ class TransactionCard extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(width: 12),
+              const Gap(12),
               Flexible(
                 flex: 2,
                 child: Column(
                   children: [
                     FittedBox(
                       fit: BoxFit.scaleDown,
-                      child: Text(
-                        '$sign$amount ₪',
+                      child: CustomText(
+                        text: '$sign$amount ₪',
                         textDirection: TextDirection.ltr,
-                        style: style,
+                        style: AppTextStyles.transactionType,
+                        color: color,
                       ),
                     ),
-                    Text(
-                      DateFormatter.dayMonthYear(transaction.createdAt),
+                    CustomText(
+                      text: DateFormatter.dayMonthYear(transaction.createdAt),
                       textDirection: TextDirection.ltr,
                       style: caption,
                     ),

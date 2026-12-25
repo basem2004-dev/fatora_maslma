@@ -25,7 +25,6 @@ class AppTheme {
         : AppColors.lightInputBorder;
     final scrim = isDark ? AppColors.darkScrim : AppColors.lightScrim;
 
-    // الألوان المشتركة بين عناصر الواجهة
     final colors = ColorScheme.fromSeed(
       seedColor: AppColors.primary,
       brightness: brightness,
@@ -78,7 +77,7 @@ class AppTheme {
         titleLarge: AppTextStyles.screenTitle,
         titleMedium: AppTextStyles.customerName,
         bodyMedium: AppTextStyles.body,
-        bodySmall: AppTextStyles.caption.copyWith(color: secondaryText),
+        bodySmall: AppTextStyles.navigationLabel.copyWith(color: secondaryText),
         labelLarge: AppTextStyles.fieldLabel,
         labelMedium: AppTextStyles.transactionType,
       ),
@@ -101,7 +100,6 @@ class AppTheme {
         ),
       ),
 
-      // الأزرار وحقول الإدخال
       filledButtonTheme: FilledButtonThemeData(style: buttonStyle),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: buttonStyle.copyWith(
@@ -135,7 +133,6 @@ class AppTheme {
         focusedErrorBorder: errorBorder,
       ),
 
-      // التنقل والنوافذ والرسائل
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: background,
         elevation: 0,

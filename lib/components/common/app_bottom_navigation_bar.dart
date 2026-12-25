@@ -25,8 +25,8 @@ class AppBottomNavigationBar extends StatelessWidget {
           label: 'العملاء',
         ),
         NavigationDestination(
-          icon: Icon(Icons.inventory_2_outlined),
-          label: 'الأرشيف',
+          icon: Icon(Icons.settings_outlined),
+          label: 'الإعدادات',
         ),
       ],
     );

@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:gap/gap.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../models/customer_model.dart';
+import '../common/custom_text.dart';
 
 class CustomerCard extends StatelessWidget {
   const CustomerCard({
@@ -50,33 +52,33 @@ class CustomerCard extends StatelessWidget {
             foregroundColor: mintAvatar
                 ? AppColors.lightTextPrimary
                 : theme.colorScheme.onSurface,
-            child: Text(
-              customer.name.characters.first,
+            child: CustomText(
+              text: customer.name.characters.first,
               style: AppTextStyles.customerName,
             ),
           ),
-          const SizedBox(width: 14),
+          const Gap(14),
           Expanded(
             flex: 2,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  customer.name,
+                CustomText(
+                  text: customer.name,
                   style: AppTextStyles.customerName,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
                 if (customer.phone != null)
-                  Text(
-                    customer.phone!,
+                  CustomText(
+                    text: customer.phone!,
                     textDirection: TextDirection.ltr,
                     style: theme.textTheme.bodySmall,
                   ),
               ],
             ),
           ),
-          const SizedBox(width: 8),
+          const Gap(8),
           if (onRestore != null)
             TextButton(
               onPressed: onRestore,
@@ -91,7 +93,7 @@ class CustomerCard extends StatelessWidget {
                 textStyle: AppTextStyles.body,
                 shape: const StadiumBorder(),
               ),
-              child: const Text('استعادة'),
+              child: const CustomText(text: 'استعادة'),
             )
           else
             Flexible(
@@ -113,8 +115,8 @@ class CustomerCard extends StatelessWidget {
                       ),
                     ),
                   ),
-                  Text(
-                    label,
+                  CustomText(
+                    text: label,
                     style: AppTextStyles.customerName.copyWith(
                       color: color,
                       height: 1.35,

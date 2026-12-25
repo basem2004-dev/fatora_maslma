@@ -1,43 +1,77 @@
 import 'package:flutter/material.dart';
+import 'package:gap/gap.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../models/recent_transaction.dart';
+import '../common/custom_text.dart';
+import 'home_card_surface.dart';
 import 'recent_transaction_row.dart';
 
 class RecentTransactions extends StatelessWidget {
-  const RecentTransactions({super.key, required this.transactions});
+  const RecentTransactions({
+    super.key,
+    required this.transactions,
+    this.onRetry,
+  });
 
-  // تصل المعاملات مرتبة من الأحدث إلى الأقدم.
   final List<RecentTransaction> transactions;
+  final VoidCallback? onRetry;
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        const Text('آخر المعاملات', style: AppTextStyles.sectionTitle),
-        const SizedBox(height: 16),
-        if (transactions.isEmpty)
-          Text(
-            'لا توجد معاملات بعد',
-            style: AppTextStyles.body.copyWith(
-              color: isDark
-                  ? AppColors.darkTextSecondary
-                  : AppColors.lightOutline,
+    final colors = Theme.of(context).colorScheme;
+    return HomeCardSurface(
+      isSummary: true,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                const Expanded(
+                  child: CustomText(
+                    text: 'آخر 3 معاملات',
+                    style: AppTextStyles.sectionTitle,
+                  ),
+                ),
+                Icon(Icons.history_rounded, color: colors.onPrimaryContainer),
+              ],
             ),
-          )
-        else
-          Column(
-            spacing: 10,
-            children: [
-              for (final transaction in transactions.take(2))
-                RecentTransactionRow(transaction: transaction),
-            ],
-          ),
-      ],
+            const Gap(14),
+            if (onRetry != null) ...[
+              const CustomText(
+                text: 'تعذّر تحميل المعاملات',
+                textAlign: TextAlign.center,
+              ),
+              TextButton.icon(
+                onPressed: onRetry,
+                icon: const Icon(Icons.refresh_rounded),
+                label: const CustomText(text: 'إعادة المحاولة'),
+                style: TextButton.styleFrom(
+                  foregroundColor: colors.onPrimaryContainer,
+                ),
+              ),
+            ] else if (transactions.isEmpty)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: CustomText(
+                  text: 'لا توجد معاملات بعد',
+                  textAlign: TextAlign.center,
+                  color: colors.brightness == Brightness.dark
+                      ? AppColors.darkTextSecondary
+                      : AppColors.lightOutline,
+                ),
+              )
+            else
+              for (var index = 0; index < transactions.length; index++) ...[
+                if (index > 0) const Divider(height: 20),
+                RecentTransactionRow(transaction: transactions[index]),
+              ],
+          ],
+        ),
+      ),
     );
   }
 }

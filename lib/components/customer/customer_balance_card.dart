@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:gap/gap.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../models/customer_model.dart';
+import '../common/custom_text.dart';
 
 class CustomerBalanceCard extends StatelessWidget {
   const CustomerBalanceCard({super.key, required this.customer});
@@ -49,20 +51,23 @@ class CustomerBalanceCard extends StatelessWidget {
                   radius: 18,
                   backgroundColor: AppColors.mint,
                   foregroundColor: AppColors.lightTextPrimary,
-                  child: Text(
-                    customer.name.characters.first,
+                  child: CustomText(
+                    text: customer.name.characters.first,
                     style: AppTextStyles.customerName,
                   ),
                 ),
-                const SizedBox(width: 14),
+                const Gap(14),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(customer.name, style: AppTextStyles.customerName),
+                      CustomText(
+                        text: customer.name,
+                        style: AppTextStyles.customerName,
+                      ),
                       if (customer.phone != null)
-                        Text(
-                          customer.phone!,
+                        CustomText(
+                          text: customer.phone!,
                           textDirection: TextDirection.ltr,
                           style: theme.textTheme.bodySmall,
                         ),
@@ -81,29 +86,28 @@ class CustomerBalanceCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        'الرصيد الحالي',
-                        style: AppTextStyles.navigationLabel.copyWith(
-                          color: colors.onSurfaceVariant,
-                        ),
+                      CustomText(
+                        text: 'الرصيد الحالي',
+                        style: AppTextStyles.navigationLabel,
+                        color: colors.onSurfaceVariant,
                       ),
-                      Text(
-                        label,
-                        style: AppTextStyles.navigationLabel.copyWith(
-                          color: labelColor,
-                        ),
+                      CustomText(
+                        text: label,
+                        style: AppTextStyles.navigationLabel,
+                        color: labelColor,
                       ),
                     ],
                   ),
                 ),
-                const SizedBox(width: 8),
+                const Gap(8),
                 Flexible(
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
-                    child: Text(
-                      '${customer.balance} ₪',
+                    child: CustomText(
+                      text: '${customer.balance} ₪',
                       textDirection: TextDirection.ltr,
-                      style: AppTextStyles.balance.copyWith(color: amountColor),
+                      style: AppTextStyles.balance,
+                      color: amountColor,
                     ),
                   ),
                 ),

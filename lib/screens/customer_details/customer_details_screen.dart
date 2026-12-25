@@ -1,16 +1,18 @@
 import 'package:flutter/material.dart';
+import 'package:gap/gap.dart';
 
-import '../../core/theme/app_spacing.dart';
-
+import '../../components/common/custom_button.dart';
 import '../../components/customer/archive_customer_dialog.dart';
 import '../../components/customer/archive_notice.dart';
 import '../../components/customer/customer_balance_card.dart';
 import '../../components/customer/restore_customer_dialog.dart';
 import '../../components/transaction/transaction_history.dart';
 import '../../components/transaction/transaction_type_button.dart';
+import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../models/customer_model.dart';
 import '../../models/transaction_type.dart';
+import '../../components/common/custom_text.dart';
 
 class CustomerDetailsScreen extends StatelessWidget {
   const CustomerDetailsScreen({
@@ -52,16 +54,18 @@ class CustomerDetailsScreen extends StatelessWidget {
     final colors = theme.colorScheme;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('تفاصيل العميل'),
+        title: const CustomText(text: 'تفاصيل العميل'),
         toolbarHeight: AppSpacing.appBarHeight,
-        actions: [
-          IconButton(
-            tooltip: 'تعديل العميل',
-            icon: const Icon(Icons.edit_outlined),
-            onPressed: onEditCustomer,
-          ),
-          const SizedBox(width: 12),
-        ],
+        actions: customer.isArchived
+            ? null
+            : [
+                IconButton(
+                  tooltip: 'تعديل العميل',
+                  icon: const Icon(Icons.edit_outlined),
+                  onPressed: onEditCustomer,
+                ),
+                const Gap(12),
+              ],
       ),
       body: SafeArea(
         bottom: false,
@@ -79,20 +83,21 @@ class CustomerDetailsScreen extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     CustomerBalanceCard(customer: customer),
-                    const SizedBox(height: 32),
+                    const Gap(32),
                     if (customer.isArchived)
                       const ArchiveNotice(inDetails: true)
                     else
                       Row(
-                        spacing: 28,
                         children: [
-                          for (final type in TransactionType.values)
+                          for (final type in TransactionType.values) ...[
+                            if (type.index > 0) const Gap(28),
                             Expanded(
                               child: TransactionTypeButton.shortcut(
                                 type: type,
                                 onPressed: () => onRecordTransaction(type),
                               ),
                             ),
+                          ],
                         ],
                       ),
                   ],
@@ -114,25 +119,15 @@ class CustomerDetailsScreen extends StatelessWidget {
               horizontal: AppSpacing.pageHorizontal,
               vertical: 17,
             ),
-            child: customer.isArchived
-                ? FilledButton(
-                    onPressed: () => _changeArchiveStatus(context),
-                    style: FilledButton.styleFrom(
-                      minimumSize: const Size(0, AppSpacing.controlHeight),
-                      textStyle: AppTextStyles.screenTitle,
-                    ),
-                    child: const Text('استعادة العميل'),
-                  )
-                : OutlinedButton(
-                    onPressed: () => _changeArchiveStatus(context),
-                    style: OutlinedButton.styleFrom(
-                      minimumSize: const Size(0, AppSpacing.controlHeight),
-                      backgroundColor: colors.surface,
-                      side: BorderSide(color: colors.onSurface, width: 0.5),
-                      textStyle: AppTextStyles.screenTitle,
-                    ),
-                    child: const Text('أرشفة العميل'),
-                  ),
+            child: CustomButton(
+              text: customer.isArchived ? 'استعادة العميل' : 'أرشفة العميل',
+              onTap: () => _changeArchiveStatus(context),
+              outlined: !customer.isArchived,
+              color: customer.isArchived ? colors.primary : colors.surface,
+              side: BorderSide(color: colors.onSurface, width: 0.5),
+              height: AppSpacing.controlHeight,
+              textStyle: AppTextStyles.screenTitle,
+            ),
           ),
         ),
       ),

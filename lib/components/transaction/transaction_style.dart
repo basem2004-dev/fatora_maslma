@@ -15,6 +15,12 @@ class TransactionStyle {
     }
   }
 
+  static String sign(TransactionType type) {
+    if (type == TransactionType.debt) return '+';
+    if (type == TransactionType.payment) return '-';
+    return '';
+  }
+
   static Color reviewColor(TransactionType type, ColorScheme colors) {
     switch (type) {
       case TransactionType.debt:

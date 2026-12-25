@@ -4,6 +4,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../models/transaction_type.dart';
+import '../common/custom_button.dart';
 import 'transaction_style.dart';
 
 class TransactionTypeButton extends StatelessWidget {
@@ -63,17 +64,16 @@ class TransactionTypeButton extends StatelessWidget {
     return Semantics(
       selected: isSelected,
       inMutuallyExclusiveGroup: !isShortcut,
-      child: OutlinedButton(
-        onPressed: onPressed,
-        style: OutlinedButton.styleFrom(
-          minimumSize: const Size(0, AppSpacing.controlHeight),
-          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
-          textStyle: AppTextStyles.transactionType,
-          backgroundColor: highlighted ? background : colors.surface,
-          foregroundColor: textColor,
-          side: highlighted ? BorderSide(color: accent, width: 2) : border,
-        ),
-        child: Text(label, textAlign: TextAlign.center),
+      child: CustomButton(
+        text: label,
+        onTap: onPressed,
+        height: AppSpacing.controlHeight,
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
+        textStyle: AppTextStyles.transactionType,
+        color: highlighted ? background : colors.surface,
+        textColor: textColor,
+        outlined: true,
+        side: highlighted ? BorderSide(color: accent, width: 2) : border,
       ),
     );
   }
