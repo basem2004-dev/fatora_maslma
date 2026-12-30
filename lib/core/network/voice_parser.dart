@@ -10,24 +10,16 @@ import 'firebase_options.dart';
 
 // تحليل كلام المستخدم باستخدام Gemini
 class VoiceParser {
-  const VoiceParser({this.askModel = _askGemini});
-
-  final Future<String?> Function(String text) askModel;
-
   // رمز لنسخة التجربة فقط، يُمرَّر وقت البناء
   static const _debugToken = String.fromEnvironment('APP_CHECK_DEBUG_TOKEN');
 
   static bool _ready = false;
 
   // إرسال الكلام للتحليل، وعند الفشل تظهر رسالة ويكمل المستخدم يدويًا
-  Future<VoiceParseResult> parse(String text) async {
+  static Future<VoiceParseResult> parse(String text) async {
     try {
-      final reply = await askModel(text).timeout(const Duration(seconds: 20));
+      final reply = await _askGemini(text).timeout(const Duration(seconds: 20));
       return VoiceParseResult.fromMap(jsonDecode(reply!) as Map);
-    } on QuotaExceeded {
-      return const VoiceParseResult(
-        message: 'وصلت خدمة التحليل إلى حدّها المجاني. أكمل البيانات يدويًا.',
-      );
     } catch (_) {
       return const VoiceParseResult(
         message: 'تعذّر تحليل المعاملة. أكمل البيانات يدويًا.',

@@ -22,11 +22,9 @@ class VoiceTransactionScreen extends StatefulWidget {
   const VoiceTransactionScreen({
     super.key,
     this.descriptionOnly = false,
-    this.checkInternet = InternetChecker.isConnected,
   });
 
   final bool descriptionOnly;
-  final Future<bool> Function() checkInternet;
 
   // الإلغاء يرجع null، والتسجيل اليدوي يرجع وصفًا فارغًا
   static Future<String?> show(
@@ -117,7 +115,7 @@ class _VoiceTransactionScreenState extends State<VoiceTransactionScreen> {
     _text.clear();
     _levels.value = List<double>.filled(13, 0);
     // التسجيل بالصوت يحتاج إلى الإنترنت
-    final connected = await widget.checkInternet();
+    final connected = await InternetChecker.isConnected();
     if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
     if (!connected) {
       _fail('error_network');
@@ -234,17 +232,10 @@ class _VoiceTransactionScreenState extends State<VoiceTransactionScreen> {
     _offline = code.startsWith('error_network');
     if (code == 'error_permission') {
       _error = 'اسمح للتطبيق باستخدام الميكروفون والتعرّف على الكلام من إعدادات الجهاز.';
-    } else if (code == 'interrupted') {
-      _error = 'توقّف الإملاء عند مغادرة التطبيق. اضغط إعادة المحاولة للبدء.';
-    } else if (code == 'error_no_match' || code == 'error_speech_timeout') {
-      _error = 'لم نسمع كلامًا واضحًا. اقترب من الميكروفون وحاول مرة أخرى.';
     } else if (_offline) {
       _error = 'التسجيل بالصوت يحتاج إلى الإنترنت.\nيمكنك تسجيل المعاملة يدويًا بدون إنترنت.';
-    } else if (code.startsWith('error_language')) {
-      _error = 'فعّل اللغة العربية في إعدادات التعرّف على الكلام على جهازك.';
     } else {
-      _error =
-          'تأكد من توفر خدمة التعرّف على الكلام ومن أن الميكروفون غير مشغول.';
+      _error = 'تعذّر تسجيل الصوت. حاول مرة أخرى أو أكمل يدويًا.';
     }
     setState(() => _stage = VoiceStage.failed);
   }
