@@ -9,6 +9,7 @@ import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../models/customer_model.dart';
 
+// شاشة العملاء المؤرشفين
 class ArchivedCustomersScreen extends StatefulWidget {
   const ArchivedCustomersScreen({
     super.key,
@@ -54,6 +55,7 @@ class _ArchivedCustomersScreenState extends State<ArchivedCustomersScreen> {
     );
   }
 
+  // قائمة العملاء المؤرشفين
   Widget _buildCustomers(BuildContext context) {
     final customers = widget.customers;
     if (customers.isEmpty) {
@@ -79,6 +81,7 @@ class _ArchivedCustomersScreenState extends State<ArchivedCustomersScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                // تنبيه الأرشيف
                 const ArchiveNotice(),
                 const Gap(26),
                 CustomText(
@@ -104,8 +107,10 @@ class _ArchivedCustomersScreenState extends State<ArchivedCustomersScreen> {
               final customer = customers[index];
               return CustomerCard(
                 customer: customer,
+                // فتح تفاصيل العميل
                 onTap: () =>
                     _handleAction(() => widget.onCustomerTap(customer)),
+                // زر استعادة العميل
                 onRestore: () =>
                     _handleAction(() => widget.onRestore(customer)),
               );

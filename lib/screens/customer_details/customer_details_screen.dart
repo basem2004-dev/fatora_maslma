@@ -14,6 +14,7 @@ import '../../models/customer_model.dart';
 import '../../models/transaction_type.dart';
 import '../../components/common/custom_text.dart';
 
+// شاشة تفاصيل العميل
 class CustomerDetailsScreen extends StatelessWidget {
   const CustomerDetailsScreen({
     super.key,
@@ -26,6 +27,7 @@ class CustomerDetailsScreen extends StatelessWidget {
   final VoidCallback onEditCustomer;
   final ValueChanged<TransactionType> onRecordTransaction;
 
+  // أرشفة العميل أو استعادته
   Future<void> _changeArchiveStatus(BuildContext context) async {
     if (customer.isArchived) {
       final confirmed = await RestoreCustomerDialog.show(
@@ -59,6 +61,7 @@ class CustomerDetailsScreen extends StatelessWidget {
         actions: customer.isArchived
             ? null
             : [
+                // زر تعديل العميل
                 IconButton(
                   tooltip: 'تعديل العميل',
                   icon: const Icon(Icons.edit_outlined),
@@ -82,11 +85,13 @@ class CustomerDetailsScreen extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    // بطاقة رصيد العميل
                     CustomerBalanceCard(customer: customer),
                     const Gap(32),
                     if (customer.isArchived)
                       const ArchiveNotice(inDetails: true)
                     else
+                      // أزرار دين ودفعة ومدفوع
                       Row(
                         children: [
                           for (final type in TransactionType.values) ...[
@@ -104,6 +109,7 @@ class CustomerDetailsScreen extends StatelessWidget {
                 ),
               ),
             ),
+            // سجل معاملات العميل
             TransactionHistory(customer: customer),
           ],
         ),
@@ -119,6 +125,7 @@ class CustomerDetailsScreen extends StatelessWidget {
               horizontal: AppSpacing.pageHorizontal,
               vertical: 17,
             ),
+            // زر أرشفة العميل أو استعادته
             child: CustomButton(
               text: customer.isArchived ? 'استعادة العميل' : 'أرشفة العميل',
               onTap: () => _changeArchiveStatus(context),

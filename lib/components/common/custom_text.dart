@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+// النص المستخدم في كل التطبيق
 class CustomText extends StatelessWidget {
   const CustomText({
     super.key,

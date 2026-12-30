@@ -9,6 +9,7 @@ import '../../models/transaction_type.dart';
 import '../common/custom_text.dart';
 import 'transaction_style.dart';
 
+// بطاقة المعاملة في سجل العميل
 class TransactionCard extends StatelessWidget {
   const TransactionCard({
     super.key,

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
 import '../common/confirmation_dialog.dart';
 
+// نافذة تأكيد استعادة العميل
 class RestoreCustomerDialog extends StatelessWidget {
   const RestoreCustomerDialog({super.key, required this.customerName});
 

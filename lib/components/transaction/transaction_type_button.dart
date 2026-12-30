@@ -7,6 +7,7 @@ import '../../models/transaction_type.dart';
 import '../common/custom_button.dart';
 import 'transaction_style.dart';
 
+// زر نوع المعاملة: دين أو دفعة أو مدفوع
 class TransactionTypeButton extends StatelessWidget {
   const TransactionTypeButton({
     super.key,
@@ -15,6 +16,7 @@ class TransactionTypeButton extends StatelessWidget {
     required this.onPressed,
   }) : isSelected = isSelected;
 
+  // الزر السريع في شاشة تفاصيل العميل
   const TransactionTypeButton.shortcut({
     super.key,
     required this.type,

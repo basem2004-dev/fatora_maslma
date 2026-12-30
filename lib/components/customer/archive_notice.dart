@@ -5,6 +5,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../common/custom_text.dart';
 
+// تنبيه العملاء المؤرشفين
 class ArchiveNotice extends StatelessWidget {
   const ArchiveNotice({super.key, this.inDetails = false});
 

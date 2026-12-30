@@ -7,6 +7,7 @@ import '../../models/customer_model.dart';
 import '../../repositories/fatora_repository.dart';
 import '../../components/common/custom_text.dart';
 
+// شاشة تعديل العميل
 class EditCustomerScreen extends StatelessWidget {
   const EditCustomerScreen({
     super.key,

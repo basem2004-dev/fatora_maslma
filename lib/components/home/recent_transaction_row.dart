@@ -6,6 +6,7 @@ import '../../models/recent_transaction.dart';
 import '../common/custom_text.dart';
 import '../transaction/transaction_style.dart';
 
+// صف معاملة واحدة من آخر المعاملات
 class RecentTransactionRow extends StatelessWidget {
   const RecentTransactionRow({super.key, required this.transaction});
 

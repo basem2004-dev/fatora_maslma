@@ -4,6 +4,7 @@ import '../../models/transaction_type.dart';
 import '../common/custom_button.dart';
 import 'transaction_summary_dialog.dart';
 
+// نافذة تأكيد المعاملة قبل الحفظ
 class TransactionConfirmationDialog extends StatelessWidget {
   const TransactionConfirmationDialog({
     super.key,
@@ -31,10 +32,12 @@ class TransactionConfirmationDialog extends StatelessWidget {
       amount: amount,
       description: description,
       actions: [
+        // زر تأكيد الحفظ
         CustomButton(
           text: 'تأكيد الحفظ',
           onTap: () => Navigator.pop(context, true),
         ),
+        // زر الرجوع للتعديل
         CustomButton(
           text: 'رجوع للتعديل',
           outlined: true,

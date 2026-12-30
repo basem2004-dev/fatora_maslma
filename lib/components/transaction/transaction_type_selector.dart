@@ -7,6 +7,7 @@ import '../../models/transaction_type.dart';
 import '../common/custom_text.dart';
 import 'transaction_type_button.dart';
 
+// اختيار نوع المعاملة مع شرح النوع المختار
 class TransactionTypeSelector extends StatelessWidget {
   const TransactionTypeSelector({
     super.key,

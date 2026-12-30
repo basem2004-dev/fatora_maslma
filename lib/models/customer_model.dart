@@ -1,8 +1,10 @@
 import '../core/utils/shekel.dart';
 import 'transaction_model.dart';
 
+// حالة العميل: مسدد، عليه دين، له رصيد
 enum CustomerStatus { settled, debt, credit }
 
+// بيانات العميل
 class CustomerModel {
   const CustomerModel({
     required this.name,
@@ -20,6 +22,7 @@ class CustomerModel {
   final bool isArchived;
   final List<TransactionModel> transactions;
 
+  // قراءة العميل من قاعدة البيانات
   factory CustomerModel.fromMap(Map data) {
     return CustomerModel(
       id: data['id'] as String,
@@ -38,6 +41,7 @@ class CustomerModel {
     return CustomerStatus.settled;
   }
 
+  // نسخة من العميل مع سجل معاملاته
   CustomerModel withHistory(List<TransactionModel> history, {int? balance}) {
     return CustomerModel(
       id: id,
@@ -49,6 +53,7 @@ class CustomerModel {
     );
   }
 
+  // نسخة من العميل باسم أو رقم جديد
   CustomerModel withContact({required String name, required String? phone}) {
     return CustomerModel(
       name: name,
@@ -60,6 +65,7 @@ class CustomerModel {
     );
   }
 
+  // نسخة من العميل مؤرشفة أو نشطة
   CustomerModel withArchiveStatus(bool archived) {
     return CustomerModel(
       name: name,

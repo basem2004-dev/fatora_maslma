@@ -9,6 +9,7 @@ import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../repositories/store_profile_repository.dart';
 
+// شاشة بيانات المتجر، وتظهر أيضًا عند أول استخدام
 class StoreProfileScreen extends StatefulWidget {
   const StoreProfileScreen({
     super.key,
@@ -43,6 +44,7 @@ class _StoreProfileScreenState extends State<StoreProfileScreen> {
     super.dispose();
   }
 
+  // حفظ اسم المتجر
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
     setState(() => _saving = true);
@@ -102,6 +104,7 @@ class _StoreProfileScreenState extends State<StoreProfileScreen> {
                       color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                     const Gap(28),
+                    // خانة اسم المتجر
                     CustomTextField(
                       controller: _nameController,
                       autofocus: widget.firstLaunch,
@@ -116,6 +119,7 @@ class _StoreProfileScreenState extends State<StoreProfileScreen> {
                           : null,
                     ),
                     const Gap(24),
+                    // زر الحفظ
                     CustomButton(
                       text: _saving
                           ? 'جارٍ الحفظ…'

@@ -19,6 +19,7 @@ import '../../components/common/custom_text.dart';
 
 enum TransactionEditResult { updated, deleted }
 
+// شاشة تعديل المعاملة
 class EditTransactionScreen extends StatefulWidget {
   const EditTransactionScreen({
     super.key,
@@ -61,6 +62,7 @@ class _EditTransactionScreenState extends State<EditTransactionScreen> {
     super.dispose();
   }
 
+  // اختيار تاريخ المعاملة
   Future<void> _selectDate() async {
     final selected = await showDatePicker(
       context: context,
@@ -83,6 +85,7 @@ class _EditTransactionScreenState extends State<EditTransactionScreen> {
     );
   }
 
+  // حفظ التعديلات
   Future<void> _save() async {
     if (_busy || widget.customer.isArchived) return;
     FocusScope.of(context).unfocus();
@@ -119,6 +122,7 @@ class _EditTransactionScreenState extends State<EditTransactionScreen> {
     }
   }
 
+  // حذف المعاملة بعد التأكيد
   Future<void> _delete() async {
     if (_busy || widget.customer.isArchived) return;
     FocusScope.of(context).unfocus();
@@ -193,6 +197,7 @@ class _EditTransactionScreenState extends State<EditTransactionScreen> {
                   style: AppTextStyles.fieldLabel,
                 ),
                 const Gap(10),
+                // العميل، ولا يمكن تغييره هنا
                 Card(
                   child: Padding(
                     padding: const EdgeInsets.symmetric(
@@ -228,13 +233,16 @@ class _EditTransactionScreenState extends State<EditTransactionScreen> {
                   ),
                 ),
                 const Gap(24),
+                // اختيار نوع المعاملة
                 TransactionTypeSelector(
                   selectedType: _type,
                   onChanged: (type) => setState(() => _type = type),
                 ),
                 const Gap(22),
+                // خانة المبلغ
                 TransactionAmountField(controller: _amountController),
                 const Gap(20),
+                // خانة الوصف
                 TransactionDescriptionField(
                   controller: _descriptionController,
                   type: _type,
@@ -245,6 +253,7 @@ class _EditTransactionScreenState extends State<EditTransactionScreen> {
                   style: AppTextStyles.fieldLabel,
                 ),
                 const Gap(10),
+                // زر اختيار التاريخ
                 CustomButton(
                   text: DateFormatter.dayMonthYear(_date),
                   onTap: _selectDate,
@@ -253,12 +262,14 @@ class _EditTransactionScreenState extends State<EditTransactionScreen> {
                   height: AppSpacing.controlHeight,
                 ),
                 const Gap(34),
+                // زر حفظ التعديلات
                 CustomButton(
                   text: _saving ? 'جارٍ الحفظ…' : 'حفظ التعديلات',
                   onTap: _busy || widget.customer.isArchived ? null : _save,
                   height: AppSpacing.controlHeight,
                 ),
                 const Gap(12),
+                // زر حذف المعاملة
                 CustomButton(
                   text: _deleting ? 'جارٍ الحذف…' : 'حذف المعاملة',
                   onTap: _busy || widget.customer.isArchived ? null : _delete,

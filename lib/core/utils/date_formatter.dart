@@ -1,3 +1,4 @@
+// كتابة التاريخ بشكل يوم/شهر/سنة
 class DateFormatter {
   static String dayMonthYear(DateTime date) {
     final local = date.toLocal();

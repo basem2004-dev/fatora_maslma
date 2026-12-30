@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
+// ألوان التطبيق
 class AppColors {
+  // الألوان الأساسية
   static const Color primary = Color(0xFF0D7A5F);
   static const Color mint = Color(0xFF9ADACA);
   static const Color white = Color(0xFFFFFFFF);
@@ -9,31 +11,38 @@ class AppColors {
   static const Color success = primary;
   static const Color error = Color(0xFFE53935);
 
+  // ألوان الدين
   static const Color debt = error;
   static const Color debtAmount = Color(0xFFFF0000);
   static const Color debtContainer = Color(0xFFD89494);
+  // ألوان الدفعة
   static const Color payment = primary;
   static const Color paymentContainer = Color(0xFFE3F3EE);
+  // ألوان الشراء المدفوع
   static const Color paid = Color(0xFF4F46E5);
   static const Color paidAmount = Color(0xFF4E45E1);
   static const Color paidContainer = Color(0xFFA8A6D8);
 
+  // ألوان الرصيد
   static const Color credit = payment;
   static const Color settledAmount = Color(0xFF606D69);
   static const Color lightSettledBalance = lightTextPrimary;
   static const Color darkSettledBalance = Color(0xFFA3BFB6);
 
+  // ألوان الأرشيف
   static const Color archiveText = Color(0xFF4338CA);
   static const Color archiveIcon = Color(0xFF645DE1);
   static const Color lightArchiveBackground = Color(0xFFBCC7E9);
   static const Color darkArchiveBackground = Color(0xFF1E2446);
 
+  // ألوان شاشة التسجيل بالصوت
   static const Color voiceWave = Color(0xFF006A51);
   static const Color voiceWaveMuted = Color(0xFFDAF3E8);
   static const Color lightVoiceContainer = Color(0xFFE6F4F0);
   static const Color darkVoiceContainer = darkPrimaryContainer;
   static const Color stopRecording = error;
 
+  // ألوان المظهر الفاتح
   static const Color lightBackground = Color(0xFFF4F6F5);
   static const Color lightSurface = white;
   static const Color lightSurfaceMuted = Color(0xFFE3E8E6);
@@ -45,6 +54,7 @@ class AppColors {
   static const Color lightConfirmationLabel = Color(0xFF444A48);
   static const Color lightScrim = Color(0x66000000);
 
+  // ألوان المظهر الداكن
   static const Color darkBackground = Color(0xFF0B1210);
   static const Color darkSurface = Color(0xFF141F1C);
   static const Color darkSurfaceMuted = darkSurface;

@@ -7,7 +7,9 @@ import '../models/recent_transaction.dart';
 import '../models/transaction_entry.dart';
 import '../models/transaction_model.dart';
 import '../models/transaction_type.dart';
+import '../models/voice_parse_result.dart';
 
+// التعامل مع قاعدة البيانات المحفوظة على الجهاز
 class FatoraRepository {
   static const _channel = MethodChannel('fatora/room');
 
@@ -17,18 +19,19 @@ class FatoraRepository {
   final customers = <CustomerModel>[];
   final recent = <RecentTransaction>[];
 
+  // إجمالي ديون العملاء غير المؤرشفين
   String get totalDebt {
     int total = 0;
     for (final customer in customers) {
       if (!customer.isArchived && customer.balanceAgorot > 0) {
         total += customer.balanceAgorot;
-        // مجموع سالب لأرصدة موجبة يعني تجاوز حدود الأعداد الصحيحة.
         if (total < 0) return '—';
       }
     }
     return Shekel.format(total);
   }
 
+  // تحميل العملاء وآخر المعاملات
   Future<void> load() async {
     final data = await _channel.invokeMapMethod<String, List>('load');
     _applyData(data!);
@@ -65,23 +68,28 @@ class FatoraRepository {
     recent.addAll(loadedRecent);
   }
 
+  // حفظ نسخة احتياطية
   Future<bool> exportBackup() async {
     return await _channel.invokeMethod<bool>('exportBackup') == true;
   }
 
+  // اختيار ملف النسخة الاحتياطية
   Future<String?> pickBackup() => _channel.invokeMethod<String>('pickBackup');
 
+  // استيراد النسخة الاحتياطية
   Future<void> importBackup() async {
     final data = await _channel.invokeMapMethod<String, List>('importBackup');
     _applyData(data!);
   }
 
+  // حذف كل البيانات
   Future<void> deleteAllData() async {
     await _channel.invokeMethod<void>('deleteAllData');
     customers.clear();
     recent.clear();
   }
 
+  // تحميل كل المعاملات
   Future<List<TransactionEntry>> loadAllTransactions() async {
     final rows = await _channel.invokeListMethod<Map>('allTransactions');
     final byId = <String, CustomerModel>{};
@@ -99,13 +107,14 @@ class FatoraRepository {
       entries.add(
         TransactionEntry(customer: byId[id]!, transaction: transaction),
       );
-      // نلغي أثر كل معاملة لنعرف رصيد العميل قبلها.
+      // حساب رصيد العميل قبل هذه المعاملة
       balances[id] =
           balance - Shekel.change(transaction.type, row['amount'] as int);
     }
     return entries;
   }
 
+  // تعديل معاملة
   Future<void> updateTransaction(
     CustomerModel customer,
     TransactionModel transaction,
@@ -124,6 +133,7 @@ class FatoraRepository {
     _applyData(data!);
   }
 
+  // حذف معاملة
   Future<void> deleteTransaction(String transactionId) async {
     final result = await _channel.invokeMapMethod<String, dynamic>(
       'deleteTransaction',
@@ -132,7 +142,7 @@ class FatoraRepository {
     final customerId = result!['customerId'] as String;
     final newBalance = result['balance'] as int;
     final index = customers.indexWhere((customer) => customer.id == customerId);
-    // حذف معاملة يغيّر الأرصدة اللاحقة، فنفرّغ السجل ليُحمّل من جديد.
+    // نفرّغ السجل حتى يُحمّل بالأرصدة الجديدة
     customers[index] = customers[index].withHistory(
       const [],
       balance: newBalance,
@@ -140,6 +150,7 @@ class FatoraRepository {
     _updateRecent(result['recent'] as List, customers);
   }
 
+  // إضافة عميل
   Future<CustomerModel> addCustomer(String name, String? phone) async {
     final data = await _channel.invokeMapMethod<String, dynamic>(
       'addCustomer',
@@ -150,6 +161,7 @@ class FatoraRepository {
     return customer;
   }
 
+  // تعديل اسم العميل ورقمه
   Future<CustomerModel> updateCustomer(
     CustomerModel customer,
     String name,
@@ -179,6 +191,7 @@ class FatoraRepository {
     return updated;
   }
 
+  // أرشفة العميل أو استعادته
   Future<void> setArchived(CustomerModel customer, bool archived) async {
     await _channel.invokeMethod<void>(archived ? 'archive' : 'restore', {
       'customerId': customer.id!,
@@ -187,6 +200,7 @@ class FatoraRepository {
     customers[index] = customers[index].withArchiveStatus(archived);
   }
 
+  // تحميل سجل معاملات العميل
   Future<void> loadHistory(CustomerModel customer) async {
     final rows = await _channel.invokeListMethod<Map>('history', {
       'customerId': customer.id!,
@@ -202,6 +216,23 @@ class FatoraRepository {
     customers[index] = customer.withHistory(history);
   }
 
+  // تحليل كلام المستخدم، وعند الفشل تظهر رسالة ويكمل المستخدم يدويًا
+  Future<VoiceParseResult> parseVoice(String text) async {
+    try {
+      final data = await _channel.invokeMapMethod<String, dynamic>(
+        'parseVoice',
+        {'text': text},
+      );
+      return VoiceParseResult.fromMap(data!);
+    } catch (error) {
+      final reason = error is PlatformException ? error.message : null;
+      return VoiceParseResult(
+        message: reason ?? 'تعذّر تحليل المعاملة. أكمل البيانات يدويًا.',
+      );
+    }
+  }
+
+  // إضافة معاملة
   Future<void> addTransaction(
     CustomerModel customer,
     TransactionType type,

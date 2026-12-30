@@ -14,6 +14,7 @@ import '../../core/utils/date_formatter.dart';
 import '../../models/transaction_entry.dart';
 import '../../models/transaction_type.dart';
 
+// شاشة كل المعاملات
 class AllTransactionsScreen extends StatefulWidget {
   const AllTransactionsScreen({
     super.key,
@@ -47,6 +48,7 @@ class _AllTransactionsScreenState extends State<AllTransactionsScreen> {
     super.dispose();
   }
 
+  // تحميل المعاملات
   Future<void> _load() async {
     if (!_loading) {
       setState(() {
@@ -70,6 +72,7 @@ class _AllTransactionsScreenState extends State<AllTransactionsScreen> {
     }
   }
 
+  // المعاملات المطابقة للبحث والنوع المختار
   List<TransactionEntry> get _visibleEntries {
     final query = _searchController.text.trim().toLowerCase();
     if (query.isEmpty && _selectedType == null) return _entries;
@@ -84,6 +87,7 @@ class _AllTransactionsScreenState extends State<AllTransactionsScreen> {
     }).toList();
   }
 
+  // تعديل المعاملة ثم تحديث القائمة
   Future<void> _edit(TransactionEntry entry) async {
     final changed = await widget.onEdit(entry);
     if (changed && mounted) await _load();
@@ -119,6 +123,7 @@ class _AllTransactionsScreenState extends State<AllTransactionsScreen> {
                       ),
                     )
                   else
+                    // قائمة المعاملات مرتبة حسب اليوم
                     SliverPadding(
                       padding: const EdgeInsets.symmetric(
                         horizontal: AppSpacing.pageHorizontal,
@@ -154,6 +159,7 @@ class _AllTransactionsScreenState extends State<AllTransactionsScreen> {
     );
   }
 
+  // البحث والتصفية وعدد المعاملات
   Widget _filters(int count) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(
@@ -165,6 +171,7 @@ class _AllTransactionsScreenState extends State<AllTransactionsScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          // خانة البحث
           CustomTextField(
             controller: _searchController,
             onChanged: (_) => setState(() {}),
@@ -179,6 +186,7 @@ class _AllTransactionsScreenState extends State<AllTransactionsScreen> {
                   ),
           ),
           const Gap(14),
+          // تصفية حسب نوع المعاملة
           TransactionFilters(
             selectedType: _selectedType,
             onChanged: (type) => setState(() => _selectedType = type),
@@ -200,6 +208,7 @@ class _AllTransactionsScreenState extends State<AllTransactionsScreen> {
     );
   }
 
+  // عنوان اليوم والتاريخ
   Widget _dayHeader(DateTime date) {
     final today = DateTime.now();
     final yesterday = DateTime(today.year, today.month, today.day - 1);
@@ -224,6 +233,7 @@ class _AllTransactionsScreenState extends State<AllTransactionsScreen> {
   }
 }
 
+// صف المعاملة في القائمة
 class _TransactionRow extends StatelessWidget {
   const _TransactionRow({required this.entry, required this.onEdit});
 
@@ -241,6 +251,7 @@ class _TransactionRow extends StatelessWidget {
     return Card(
       clipBehavior: Clip.antiAlias,
       child: InkWell(
+        // عرض تفاصيل المعاملة
         onTap: () => showDialog<void>(
           context: context,
           builder: (_) => TransactionDetailsDialog(
@@ -276,6 +287,7 @@ class _TransactionRow extends StatelessWidget {
                   ],
                 ),
               ),
+              // زر تعديل المعاملة
               IconButton(
                 tooltip: archived
                     ? 'استعد العميل من الأرشيف لتعديل معاملاته'
@@ -324,6 +336,7 @@ class _TransactionRow extends StatelessWidget {
   }
 }
 
+// رسالة تعذّر التحميل
 class _LoadError extends StatelessWidget {
   const _LoadError({required this.onRetry});
 

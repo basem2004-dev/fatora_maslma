@@ -4,6 +4,7 @@ import '../../models/transaction_type.dart';
 import '../common/custom_text.dart';
 import 'transaction_style.dart';
 
+// أزرار التصفية: الكل، دين، دفعة، مدفوع
 class TransactionFilters extends StatelessWidget {
   const TransactionFilters({
     super.key,

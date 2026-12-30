@@ -5,6 +5,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../common/custom_text.dart';
 
+// زر الميكروفون في الشاشة الرئيسية
 class HomeVoiceButton extends StatelessWidget {
   const HomeVoiceButton({
     super.key,

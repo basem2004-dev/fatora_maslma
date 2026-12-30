@@ -13,6 +13,7 @@ import '../main/main_screen.dart';
 
 void _ignoreThemeMode(ThemeMode mode) {}
 
+// شاشة البداية
 class SplashScreen extends StatefulWidget {
   const SplashScreen({
     super.key,
@@ -33,6 +34,7 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   void initState() {
     super.initState();
+    // الانتقال إلى الشاشة الرئيسية بعد ثانيتين
     _timer = Timer(const Duration(seconds: 2), () {
       if (!mounted) return;
       Navigator.of(context).pushReplacement(
@@ -90,6 +92,7 @@ class _SplashScreenState extends State<SplashScreen> {
                       children: [
                         Column(
                           children: [
+                            // شعار التطبيق
                             SplashLogo(isDark: isDark, size: 214 * scale),
                             Gap(40 * scale),
                             CustomText(

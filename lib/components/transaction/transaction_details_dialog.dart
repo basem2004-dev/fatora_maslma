@@ -4,6 +4,7 @@ import '../../models/transaction_model.dart';
 import '../common/custom_button.dart';
 import 'transaction_summary_dialog.dart';
 
+// نافذة تفاصيل المعاملة
 class TransactionDetailsDialog extends StatelessWidget {
   const TransactionDetailsDialog({
     super.key,
@@ -21,7 +22,7 @@ class TransactionDetailsDialog extends StatelessWidget {
       customerName: customerName,
       type: transaction.type,
       amount: transaction.amount,
-      // الرصيد وقت المعاملة وليس الرصيد الحالي.
+      // الرصيد وقت المعاملة وليس الرصيد الحالي
       balanceAfter: transaction.balanceAfter,
       createdAt: transaction.createdAt,
       description: transaction.description.isEmpty

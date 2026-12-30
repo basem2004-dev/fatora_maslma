@@ -7,6 +7,7 @@ import '../../core/theme/app_text_styles.dart';
 import '../../models/customer_model.dart';
 import '../common/custom_text.dart';
 
+// خانة العميل في شاشة تسجيل المعاملة
 class TransactionCustomerField extends StatelessWidget {
   const TransactionCustomerField({
     super.key,
@@ -90,11 +91,14 @@ class TransactionCustomerField extends StatelessWidget {
                       alignment: AlignmentDirectional.centerStart,
                       child: Text.rich(
                         TextSpan(
-                          text: selected.status == CustomerStatus.credit
-                              ? '-${selected.balance}'
-                              : selected.balance,
-                          children: const [
-                            TextSpan(text: ' ₪', style: AppTextStyles.caption),
+                          text: selected.balance,
+                          children: [
+                            const TextSpan(
+                              text: ' ₪',
+                              style: AppTextStyles.caption,
+                            ),
+                            if (selected.status == CustomerStatus.credit)
+                              const TextSpan(text: ' له'),
                           ],
                         ),
                         textDirection: TextDirection.ltr,

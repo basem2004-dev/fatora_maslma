@@ -6,6 +6,7 @@ import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../common/custom_text.dart';
 
+// خانة المبلغ بالشيكل
 class TransactionAmountField extends StatefulWidget {
   const TransactionAmountField({
     super.key,
@@ -22,7 +23,7 @@ class TransactionAmountField extends StatefulWidget {
 
 class _TransactionAmountFieldState extends State<TransactionAmountField> {
   final _focusNode = FocusNode();
-  // نسمح بثلاثة أرقام بعد الفاصلة حتى لا يتحول 1,000 إلى 1,00.
+  // شكل المبلغ المسموح كتابته، مثل 1,000 أو 12.50
   static final _amountPattern = RegExp(
     r'^[0-9٠-٩۰-۹]*([,،٬][0-9٠-٩۰-۹]{0,3})*([.٫][0-9٠-٩۰-۹]{0,2})?$',
   );

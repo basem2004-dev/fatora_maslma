@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
 
+// شعار التطبيق في شاشة البداية
 class SplashLogo extends StatelessWidget {
   const SplashLogo({super.key, required this.isDark, required this.size});
 

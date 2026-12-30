@@ -8,10 +8,12 @@ import com.abdellahshabat.fatora.data.database.FatoraDatabase
 import com.abdellahshabat.fatora.data.database.entity.Customer
 import com.abdellahshabat.fatora.data.database.entity.Transaction
 import com.abdellahshabat.fatora.data.database.entity.TransactionType
+import com.abdellahshabat.fatora.data.gemini.GeminiClient
 import com.abdellahshabat.fatora.data.repository.CustomerRepository
 import com.abdellahshabat.fatora.data.repository.TransactionRepository
 import com.abdellahshabat.fatora.domain.usecase.*
 import com.abdellahshabat.fatora.domain.util.ShekelConverter
+import com.google.firebase.ai.type.QuotaExceededException
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
@@ -31,6 +33,10 @@ class FatoraChannel(private val activity: MainActivity, messenger: BinaryMesseng
         TransactionRepository(database.transactionDao(), database.customerDao())
     }
     private val calculateBalance by lazy { CalculateBalanceUseCase(transactions) }
+    private val parseVoiceTransaction by lazy {
+        val isTrialBuild = BuildConfig.APP_CHECK_DEBUG_TOKEN.isNotEmpty()
+        ParseVoiceTransactionUseCase(GeminiClient(context, isTrialBuild))
+    }
 
     // نستقبل اسم العملية ومعطياتها ونعيد إلى Flutter نتيجة واحدة أو رسالة خطأ.
     init {
@@ -58,6 +64,7 @@ class FatoraChannel(private val activity: MainActivity, messenger: BinaryMesseng
             "exportBackup" -> exportBackup()
             "pickBackup" -> pickBackup()
             "importBackup" -> importBackup()
+            "parseVoice" -> parseVoice(call)
             else -> withContext(Dispatchers.IO) {
                 // عند فشل أي خطوة يتراجع Room عن كل تغييرات الطلب، مثل الحذف وحساب الرصيد.
                 database.withTransaction { handle(call) }
@@ -71,6 +78,8 @@ class FatoraChannel(private val activity: MainActivity, messenger: BinaryMesseng
             "exportBackup" -> "تعذّر حفظ النسخة. تحقق من المكان والمساحة المتاحة."
             "pickBackup" -> "تعذّر فتح الملف. اختر ملف نسخة فاتورة من جديد."
             "importBackup" -> "تعذّر استيراد النسخة. تحقق من الملف وإصداره. بقيت بياناتك كما هي."
+            "parseVoice" -> if (e is QuotaExceededException) "وصلت خدمة التحليل إلى حدّها المجاني. أكمل البيانات يدويًا."
+                            else "تعذّر تحليل المعاملة. أكمل البيانات يدويًا."
             "updateTransaction" -> "تعذّر تعديل المعاملة. تحقق من المبلغ وحالة العميل."
             "deleteTransaction" -> "تعذّر حذف المعاملة. تأكد من وجودها وأن العميل غير مؤرشف."
             else -> if (e is IllegalArgumentException) "تحقق من بيانات العميل والمبلغ"
@@ -113,6 +122,18 @@ class FatoraChannel(private val activity: MainActivity, messenger: BinaryMesseng
                 loadData(restoring = true)
             }
         }
+    }
+
+    // نحلّل كلام المستخدم عبر Gemini خارج قاعدة البيانات، ونرجع ما فُهم منه دون حفظ أي معاملة.
+    private suspend fun parseVoice(call: MethodCall): Map<String, Any?> {
+        val text = requireNotNull(call.argument<String>("text"))
+        val parsed = withContext(Dispatchers.IO) { parseVoiceTransaction(text) }
+        return mapOf(
+            "type" to parsed.type?.name?.lowercase(),
+            "amount" to parsed.amount,
+            "customerName" to parsed.customerName,
+            "product" to parsed.product
+        )
     }
 
     // يوجّه كل اسم قادم من Flutter إلى عملية العميل أو المعاملة المناسبة.

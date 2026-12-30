@@ -14,6 +14,7 @@ import '../../core/utils/shekel.dart';
 import '../../models/transaction_entry.dart';
 import '../../models/transaction_type.dart';
 
+// شاشة كشف المبيعات
 class SalesReportScreen extends StatefulWidget {
   const SalesReportScreen({super.key, required this.loadTransactions});
 
@@ -37,6 +38,7 @@ class _SalesReportScreenState extends State<SalesReportScreen> {
     _load();
   }
 
+  // تحميل المعاملات
   Future<void> _load() async {
     try {
       _entries = await widget.loadTransactions();
@@ -47,6 +49,7 @@ class _SalesReportScreenState extends State<SalesReportScreen> {
     if (mounted) setState(() => _loading = false);
   }
 
+  // الانتقال إلى اليوم أو الشهر السابق أو التالي
   void _movePeriod(int step) {
     setState(() {
       _date = _byMonth
@@ -55,6 +58,7 @@ class _SalesReportScreenState extends State<SalesReportScreen> {
     });
   }
 
+  // معاملات الفترة والنوع المختارين
   List<TransactionEntry> get _visibleEntries {
     return _entries.where((entry) {
       final transaction = entry.transaction;
@@ -82,7 +86,6 @@ class _SalesReportScreenState extends State<SalesReportScreen> {
             : LayoutBuilder(
                 builder: (context, constraints) => SingleChildScrollView(
                   child: SizedBox(
-                    // الشاشات القصيرة تُمرَّر بدل أن ينضغط الجدول.
                     height: math.max(constraints.maxHeight, 600),
                     child: _buildReport(),
                   ),
@@ -92,6 +95,7 @@ class _SalesReportScreenState extends State<SalesReportScreen> {
     );
   }
 
+  // محتوى الكشف
   Widget _buildReport() {
     final entries = _visibleEntries;
     return Padding(
@@ -104,6 +108,7 @@ class _SalesReportScreenState extends State<SalesReportScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          // زر حسب اليوم وزر حسب الشهر
           Row(
             children: [
               Expanded(child: _periodButton('حسب اليوم', false)),
@@ -114,6 +119,7 @@ class _SalesReportScreenState extends State<SalesReportScreen> {
           const Gap(16),
           _buildNavigator(),
           const Gap(12),
+          // تصفية حسب نوع المعاملة
           TransactionFilters(
             selectedType: _selectedType,
             onChanged: (type) => setState(() => _selectedType = type),
@@ -129,6 +135,7 @@ class _SalesReportScreenState extends State<SalesReportScreen> {
             )
           else
             Flexible(
+              // جدول المبيعات
               child: _SalesTable(entries: entries, showDate: _byMonth),
             ),
         ],
@@ -136,6 +143,7 @@ class _SalesReportScreenState extends State<SalesReportScreen> {
     );
   }
 
+  // زر اختيار الفترة
   Widget _periodButton(String text, bool byMonth) {
     final colors = Theme.of(context).colorScheme;
     final selected = _byMonth == byMonth;
@@ -158,6 +166,7 @@ class _SalesReportScreenState extends State<SalesReportScreen> {
     );
   }
 
+  // شريط التاريخ مع سهمي السابق والتالي
   Widget _buildNavigator() {
     final localizations = MaterialLocalizations.of(context);
     final today = DateTime.now();
@@ -196,11 +205,12 @@ class _SalesReportScreenState extends State<SalesReportScreen> {
     );
   }
 
+  // عدد العمليات والمجموع
   Widget _buildSummary(List<TransactionEntry> entries) {
     var total = 0;
     for (final entry in entries) {
       final amount = Shekel.parse(entry.transaction.amount) ?? 0;
-      // الصافي مثل رصيد العميل: الديون ناقص الدفعات.
+      // الصافي هو الديون ناقص الدفعات
       total += _selectedType == null
           ? Shekel.change(entry.transaction.type, amount)
           : amount;
@@ -239,6 +249,7 @@ class _SalesReportScreenState extends State<SalesReportScreen> {
     );
   }
 
+  // رسالة تعذّر التحميل
   Widget _buildError() {
     return Center(
       child: Column(
@@ -259,6 +270,7 @@ class _SalesReportScreenState extends State<SalesReportScreen> {
   }
 }
 
+// جدول المبيعات
 class _SalesTable extends StatefulWidget {
   const _SalesTable({required this.entries, required this.showDate});
 
@@ -315,6 +327,7 @@ class _SalesTableState extends State<_SalesTable> {
     );
   }
 
+  // عناوين الأعمدة ثم صفوف المعاملات
   Widget _buildRows() {
     return Padding(
       padding: const EdgeInsets.only(top: 4, bottom: 12),
@@ -345,6 +358,7 @@ class _SalesTableState extends State<_SalesTable> {
     );
   }
 
+  // صف معاملة واحدة
   Widget _entryRow(TransactionEntry entry) {
     final transaction = entry.transaction;
     final date = transaction.createdAt;
@@ -383,6 +397,7 @@ class _SalesTableState extends State<_SalesTable> {
     ]);
   }
 
+  // شكل الصف في الجدول
   Widget _row(List<Widget> cells) {
     const widths = [5, 5, 4, 7];
     final colors = Theme.of(context).colorScheme;
@@ -404,7 +419,6 @@ class _SalesTableState extends State<_SalesTable> {
                     padding: const EdgeInsetsDirectional.only(end: 8),
                     child: Align(
                       alignment: AlignmentDirectional.centerStart,
-                      // الملاحظات تُختصر، أما المبلغ والتاريخ فيصغران ليظهرا كاملين.
                       child: i == cells.length - 1
                           ? cells[i]
                           : FittedBox(fit: BoxFit.scaleDown, child: cells[i]),
@@ -421,7 +435,7 @@ class _SalesTableState extends State<_SalesTable> {
           width: _customerWidth,
           child: AnimatedBuilder(
             animation: _scrollController,
-            // الإزاحة عكس التمرير تُبقي عمود العميل ثابتًا.
+            // عمود العميل يبقى ثابتًا عند تمرير الجدول
             builder: (context, child) => Transform.translate(
               offset: Offset(-_scrollController.offset, 0),
               child: child,

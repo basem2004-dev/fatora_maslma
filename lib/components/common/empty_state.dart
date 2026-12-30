@@ -4,6 +4,7 @@ import 'package:gap/gap.dart';
 import '../../core/theme/app_colors.dart';
 import 'custom_text.dart';
 
+// رسالة تظهر عندما تكون القائمة فارغة
 class EmptyState extends StatelessWidget {
   const EmptyState({
     super.key,

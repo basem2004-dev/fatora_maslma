@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'app_colors.dart';
 import 'app_text_styles.dart';
 
+// مظهر التطبيق الفاتح والداكن
 class AppTheme {
   static final ThemeData lightTheme = _buildTheme(Brightness.light);
   static final ThemeData darkTheme = _buildTheme(Brightness.dark);
@@ -81,6 +82,7 @@ class AppTheme {
         labelLarge: AppTextStyles.fieldLabel,
         labelMedium: AppTextStyles.transactionType,
       ),
+      // الشريط العلوي
       appBarTheme: AppBarThemeData(
         backgroundColor: surface,
         foregroundColor: text,
@@ -89,6 +91,7 @@ class AppTheme {
         centerTitle: false,
         titleTextStyle: AppTextStyles.screenTitle.copyWith(color: text),
       ),
+      // البطاقات
       cardTheme: CardThemeData(
         color: surface,
         elevation: 0,
@@ -100,6 +103,7 @@ class AppTheme {
         ),
       ),
 
+      // الأزرار
       filledButtonTheme: FilledButtonThemeData(style: buttonStyle),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: buttonStyle.copyWith(
@@ -115,6 +119,7 @@ class AppTheme {
           textStyle: AppTextStyles.button,
         ),
       ),
+      // خانات الكتابة
       inputDecorationTheme: InputDecorationThemeData(
         filled: true,
         fillColor: surface,
@@ -133,6 +138,7 @@ class AppTheme {
         focusedErrorBorder: errorBorder,
       ),
 
+      // شريط التنقل السفلي
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: background,
         elevation: 0,
@@ -150,6 +156,7 @@ class AppTheme {
           );
         }),
       ),
+      // النوافذ المنبثقة
       dialogTheme: DialogThemeData(
         backgroundColor: surface,
         titleTextStyle: AppTextStyles.screenTitle.copyWith(color: text),
@@ -161,6 +168,7 @@ class AppTheme {
           side: BorderSide(color: outline),
         ),
       ),
+      // القوائم التي تفتح من الأسفل
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: surface,
         modalBarrierColor: isDark ? AppColors.darkSheetScrim : scrim,
@@ -169,6 +177,7 @@ class AppTheme {
           borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
         ),
       ),
+      // رسائل النجاح والخطأ
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
         backgroundColor: AppColors.success,

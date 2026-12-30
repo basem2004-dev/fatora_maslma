@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
 
+// خلفية بطاقات الشاشة الرئيسية
 class HomeCardSurface extends StatelessWidget {
   const HomeCardSurface({
     super.key,

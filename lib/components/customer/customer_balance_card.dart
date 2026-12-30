@@ -6,6 +6,7 @@ import '../../core/theme/app_text_styles.dart';
 import '../../models/customer_model.dart';
 import '../common/custom_text.dart';
 
+// بطاقة رصيد العميل في شاشة التفاصيل
 class CustomerBalanceCard extends StatelessWidget {
   const CustomerBalanceCard({super.key, required this.customer});
 
@@ -19,6 +20,7 @@ class CustomerBalanceCard extends StatelessWidget {
     final String label;
     final Color labelColor;
     final Color amountColor;
+    // النص واللون حسب حالة الرصيد
     if (customer.status == CustomerStatus.debt) {
       label = 'عليه دين';
       labelColor = AppColors.debtAmount;
@@ -43,6 +45,7 @@ class CustomerBalanceCard extends StatelessWidget {
       ),
       child: Column(
         children: [
+          // اسم العميل ورقم هاتفه
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
             child: Row(
@@ -78,6 +81,7 @@ class CustomerBalanceCard extends StatelessWidget {
             ),
           ),
           Divider(height: 1, thickness: 0.5, color: colors.outline),
+          // الرصيد الحالي
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
             child: Row(

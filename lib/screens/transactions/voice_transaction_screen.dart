@@ -14,8 +14,10 @@ import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../core/utils/internet_checker.dart';
 
+// مراحل التسجيل: تجهيز، استماع، تحويل إلى نص، مراجعة، فشل
 enum VoiceStage { preparing, listening, processing, review, failed }
 
+// شاشة التسجيل بالصوت
 class VoiceTransactionScreen extends StatefulWidget {
   const VoiceTransactionScreen({
     super.key,
@@ -26,7 +28,7 @@ class VoiceTransactionScreen extends StatefulWidget {
   final bool descriptionOnly;
   final Future<bool> Function() checkInternet;
 
-  // الإلغاء يرجع null، والتسجيل اليدوي يرجع وصفًا فارغًا.
+  // الإلغاء يرجع null، والتسجيل اليدوي يرجع وصفًا فارغًا
   static Future<String?> show(
     BuildContext context, {
     bool descriptionOnly = false,
@@ -72,6 +74,7 @@ class _VoiceTransactionScreenState extends State<VoiceTransactionScreen> {
     super.dispose();
   }
 
+  // إيقاف الميكروفون عند الانتهاء أو الخروج
   Future<void> _endSession() async {
     _timeout?.cancel();
     if (_speech.statusListener != _onStatus) return;
@@ -79,11 +82,10 @@ class _VoiceTransactionScreenState extends State<VoiceTransactionScreen> {
     _speech.errorListener = null;
     try {
       await _speech.cancel();
-    } on Exception {
-      // قد تكون خدمة الصوت توقفت قبل مغادرة الشاشة.
-    }
+    } on Exception {}
   }
 
+  // اختيار اللهجة العربية المتوفرة على الجهاز
   Future<String> _arabicLocale() async {
     final device = WidgetsBinding.instance.platformDispatcher.locale;
     final preferred = device.languageCode == 'ar'
@@ -108,11 +110,13 @@ class _VoiceTransactionScreenState extends State<VoiceTransactionScreen> {
     }
   }
 
+  // بدء التسجيل
   Future<void> _start() async {
     if (_stage == VoiceStage.review) FocusScope.of(context).unfocus();
     setState(() => _stage = VoiceStage.preparing);
     _text.clear();
     _levels.value = List<double>.filled(13, 0);
+    // التسجيل بالصوت يحتاج إلى الإنترنت
     final connected = await widget.checkInternet();
     if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
     if (!connected) {
@@ -137,10 +141,10 @@ class _VoiceTransactionScreenState extends State<VoiceTransactionScreen> {
         return;
       }
 
-      // المكتبة تحتفظ بنسخة واحدة، فنربطها بالشاشة المفتوحة الآن.
       _speech.statusListener = _onStatus;
       _speech.errorListener = (error) => _fail(error.errorMsg);
       _timeout = Timer(const Duration(seconds: 6), () => _fail('unavailable'));
+      // الاستماع مدة 30 ثانية، ويتوقف بعد 3 ثوانٍ من الصمت
       await _speech.listen(
         onSoundLevelChange: _updateWave,
         listenOptions: SpeechListenOptions(
@@ -164,6 +168,7 @@ class _VoiceTransactionScreenState extends State<VoiceTransactionScreen> {
   bool get _acceptingResults =>
       _stage == VoiceStage.listening || _stage == VoiceStage.processing;
 
+  // تحريك الموجة حسب ارتفاع الصوت
   void _updateWave(double level) {
     if (!mounted || _stage != VoiceStage.listening || !level.isFinite) return;
     final apple =
@@ -176,6 +181,7 @@ class _VoiceTransactionScreenState extends State<VoiceTransactionScreen> {
     ];
   }
 
+  // متابعة حالة الميكروفون
   void _onStatus(String status) {
     if (!mounted) return;
     if (status == SpeechToText.listeningStatus &&
@@ -188,13 +194,14 @@ class _VoiceTransactionScreenState extends State<VoiceTransactionScreen> {
     }
   }
 
-  // أحيانًا يصل النص النهائي بعد توقف الميكروفون.
+  // انتظار النص الأخير بعد توقف الميكروفون
   void _waitForResult() {
     if (_stage != VoiceStage.listening) return;
     setState(() => _stage = VoiceStage.processing);
     _timeout = Timer(const Duration(seconds: 3), _review);
   }
 
+  // إيقاف التسجيل
   Future<void> _stop() async {
     if (_stage != VoiceStage.listening) return;
     _waitForResult();
@@ -205,6 +212,7 @@ class _VoiceTransactionScreenState extends State<VoiceTransactionScreen> {
     }
   }
 
+  // الانتقال إلى مراجعة النص
   void _review() {
     if (!mounted || !_acceptingResults) return;
     if (_text.text.trim().isEmpty) {
@@ -215,6 +223,7 @@ class _VoiceTransactionScreenState extends State<VoiceTransactionScreen> {
     setState(() => _stage = VoiceStage.review);
   }
 
+  // عرض سبب فشل التسجيل
   void _fail(String code) {
     if (!mounted ||
         _stage == VoiceStage.review ||
@@ -295,6 +304,7 @@ class _VoiceTransactionScreenState extends State<VoiceTransactionScreen> {
     );
   }
 
+  // واجهة الاستماع
   Widget _buildRecording(double height) {
     final colors = Theme.of(context).colorScheme;
     final listening = _stage == VoiceStage.listening;
@@ -328,6 +338,7 @@ class _VoiceTransactionScreenState extends State<VoiceTransactionScreen> {
           ),
           Padding(
             padding: EdgeInsets.symmetric(vertical: compact ? 8 : 16),
+            // رسم الميكروفون وموجة الصوت
             child: VoiceIndicator(
               diameter: diameter,
               levels: _levels,
@@ -347,6 +358,7 @@ class _VoiceTransactionScreenState extends State<VoiceTransactionScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     CustomText(
+                      // الكلام الذي سمعه التطبيق
                       text: 'ما سمعه التطبيق',
                       color: colors.onSurfaceVariant,
                     ),
@@ -364,6 +376,7 @@ class _VoiceTransactionScreenState extends State<VoiceTransactionScreen> {
                 ),
               ),
               Gap(compact ? 16 : 28),
+              // زر إيقاف التسجيل
               if (listening)
                 CustomButton(
                   text: 'إيقاف التسجيل',
@@ -385,6 +398,7 @@ class _VoiceTransactionScreenState extends State<VoiceTransactionScreen> {
     );
   }
 
+  // واجهة مراجعة النص أو رسالة الفشل
   Widget _buildResult() {
     final failed = _stage == VoiceStage.failed;
     final offline = failed && _offline;
@@ -429,6 +443,7 @@ class _VoiceTransactionScreenState extends State<VoiceTransactionScreen> {
           ),
           const Gap(24),
           if (!failed) ...[
+            // النص المسجل ويمكن تعديله
             CustomTextField(
               controller: _text,
               label: 'ما قلته',
@@ -439,6 +454,7 @@ class _VoiceTransactionScreenState extends State<VoiceTransactionScreen> {
             ),
             const Gap(24),
           ],
+          // الزر الأساسي: استخدام النص أو إعادة المحاولة
           CustomButton(
             text: offline
                 ? 'تسجيل معاملة يدويًا'
@@ -455,6 +471,7 @@ class _VoiceTransactionScreenState extends State<VoiceTransactionScreen> {
                 : () => Navigator.pop(context, _text.text.trim()),
           ),
           const Gap(14),
+          // الزر الثاني: إعادة التسجيل أو التسجيل اليدوي
           CustomButton(
             text: offline
                 ? 'إعادة المحاولة'
@@ -478,6 +495,7 @@ class _VoiceTransactionScreenState extends State<VoiceTransactionScreen> {
     );
   }
 
+  // زر الإلغاء
   Widget _cancelButton() {
     return TextButton(
       onPressed: () => Navigator.pop(context),

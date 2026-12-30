@@ -9,6 +9,7 @@ import '../../models/transaction_type.dart';
 import '../common/custom_text.dart';
 import 'transaction_style.dart';
 
+// عرض الرصيد بعد العملية قبل حفظها
 class TransactionBalancePreview extends StatelessWidget {
   const TransactionBalancePreview({
     super.key,
@@ -59,7 +60,7 @@ class TransactionBalancePreview extends StatelessWidget {
                   fit: BoxFit.scaleDown,
                   alignment: AlignmentDirectional.centerEnd,
                   child: CustomText(
-                    text: balance == null ? '—' : '$balance ₪',
+                    text: TransactionStyle.balance(balance),
                     textDirection: TextDirection.ltr,
                     style: AppTextStyles.balance,
                     color: amountColor,

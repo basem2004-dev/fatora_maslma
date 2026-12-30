@@ -5,6 +5,7 @@ import '../../core/theme/app_text_styles.dart';
 import 'custom_button.dart';
 import 'custom_text.dart';
 
+// نافذة تأكيد مشتركة
 class ConfirmationDialog extends StatelessWidget {
   const ConfirmationDialog({
     super.key,
@@ -60,7 +61,9 @@ class ConfirmationDialog extends StatelessWidget {
               ),
             ),
             const Gap(36),
+            // زر التأكيد
             CustomButton(width: 193, text: primaryLabel, onTap: onPrimary),
+            // الزر الثاني، وهو الإلغاء غالبًا
             if (secondaryLabel != null) ...[
               const Gap(12),
               CustomButton(

@@ -6,6 +6,7 @@ import '../common/confirmation_dialog.dart';
 
 enum ArchiveAction { archive, recordPayment }
 
+// نافذة أرشفة العميل
 class ArchiveCustomerDialog extends StatelessWidget {
   const ArchiveCustomerDialog({super.key, required this.customer});
 
@@ -13,6 +14,7 @@ class ArchiveCustomerDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // لا يُؤرشف العميل إلا إذا كان رصيده صفرًا
     if (customer.status != CustomerStatus.settled) {
       final hasDebt = customer.status == CustomerStatus.debt;
       return ConfirmationDialog(

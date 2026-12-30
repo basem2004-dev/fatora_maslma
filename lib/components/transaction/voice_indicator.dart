@@ -6,6 +6,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../common/custom_text.dart';
 
+// شكل الميكروفون وحالة التسجيل
 class VoiceIndicator extends StatelessWidget {
   const VoiceIndicator({
     super.key,
@@ -66,6 +67,7 @@ class VoiceIndicator extends StatelessWidget {
   }
 }
 
+// موجة الصوت المتحركة
 class _VoiceWave extends StatelessWidget {
   const _VoiceWave({required this.levels});
 
@@ -106,6 +108,7 @@ class _VoiceWave extends StatelessWidget {
   }
 }
 
+// رسم أيقونة الميكروفون
 class _MicrophonePainter extends CustomPainter {
   const _MicrophonePainter();
 

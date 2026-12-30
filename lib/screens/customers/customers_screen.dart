@@ -10,6 +10,7 @@ import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../models/customer_model.dart';
 
+// شاشة العملاء
 class CustomersScreen extends StatefulWidget {
   static const addButtonSpace = 88.0;
 
@@ -33,6 +34,7 @@ class _CustomersScreenState extends State<CustomersScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // العملاء المطابقون للبحث
     final customers = _query.isEmpty
         ? widget.customers
         : widget.customers
@@ -54,12 +56,14 @@ class _CustomersScreenState extends State<CustomersScreen> {
                   AppSpacing.pageHorizontal,
                   22,
                 ),
+                // خانة البحث عن عميل
                 child: CustomerSearchField(
                   onChanged: (value) =>
                       setState(() => _query = value.trim().toLowerCase()),
                 ),
               ),
             ),
+            // رسالة عدم وجود عملاء
             if (customers.isEmpty)
               SliverFillRemaining(
                 hasScrollBody: false,
@@ -99,6 +103,7 @@ class _CustomersScreenState extends State<CustomersScreen> {
                   ),
                 ),
               ),
+              // قائمة العملاء
               SliverPadding(
                 padding: const EdgeInsets.fromLTRB(
                   AppSpacing.pageHorizontal,
@@ -118,6 +123,7 @@ class _CustomersScreenState extends State<CustomersScreen> {
             ],
           ],
         ),
+        // زر عميل جديد
         if (customers.isNotEmpty)
           Positioned(
             left: 24,

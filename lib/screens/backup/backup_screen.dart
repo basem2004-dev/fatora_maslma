@@ -10,6 +10,7 @@ import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../repositories/fatora_repository.dart';
 
+// شاشة النسخ الاحتياطي
 class BackupScreen extends StatefulWidget {
   const BackupScreen({super.key, required this.repository});
 
@@ -22,6 +23,7 @@ class BackupScreen extends StatefulWidget {
 class _BackupScreenState extends State<BackupScreen> {
   bool _busy = false;
 
+  // حفظ نسخة احتياطية في ملف
   Future<void> _exportBackup() async {
     final repository = widget.repository;
     if (_busy || !FatoraRepository.supported) return;
@@ -42,6 +44,7 @@ class _BackupScreenState extends State<BackupScreen> {
     }
   }
 
+  // استرداد البيانات من ملف
   Future<void> _importBackup() async {
     final repository = widget.repository;
     if (_busy || !FatoraRepository.supported) return;
@@ -100,6 +103,7 @@ class _BackupScreenState extends State<BackupScreen> {
                     text: 'النسخ الاحتياطي متاح على أندرويد فقط.',
                   ),
                 ),
+              // زر إنشاء نسخة احتياطية
               CustomButton(
                 text: 'إنشاء نسخة احتياطية الآن',
                 onTap: enabled ? _exportBackup : null,
@@ -118,6 +122,7 @@ class _BackupScreenState extends State<BackupScreen> {
                 style: AppTextStyles.screenTitle,
               ),
               const Gap(16),
+              // تحذير استبدال البيانات الحالية
               Container(
                 decoration: BoxDecoration(
                   color: colors.error.withValues(alpha: dark ? 0.15 : 0.09),
@@ -153,6 +158,7 @@ class _BackupScreenState extends State<BackupScreen> {
                 ),
               ),
               const Gap(22),
+              // زر اختيار ملف نسخة
               CustomButton(
                 text: 'اختيار ملف نسخة',
                 onTap: enabled ? _importBackup : null,

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+// خطوط التطبيق وأحجامها
 class AppTextStyles {
   static const String fontFamily = 'Cairo';
 

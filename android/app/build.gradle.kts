@@ -1,3 +1,5 @@
+import java.util.Base64
+
 plugins {
     id("com.android.application")
     id("com.google.devtools.ksp")
@@ -5,10 +7,23 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// رمز تجربة App Check، يُمرَّر وقت البناء ولا يُحفظ في المشروع:
+// flutter run --dart-define=APP_CHECK_DEBUG_TOKEN=<token>
+val appCheckDebugToken = (findProperty("dart-defines") as String?).orEmpty()
+    .split(",")
+    .map { String(Base64.getDecoder().decode(it)) }
+    .firstOrNull { it.startsWith("APP_CHECK_DEBUG_TOKEN=") }
+    ?.substringAfter("=")
+    .orEmpty()
+
 android {
     namespace = "com.example.fatora"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
+
+    buildFeatures {
+        buildConfig = true
+    }
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -28,6 +43,7 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        buildConfigField("String", "APP_CHECK_DEBUG_TOKEN", "\"$appCheckDebugToken\"")
     }
 
     buildTypes {
@@ -54,4 +70,10 @@ dependencies {
     implementation("androidx.room:room-ktx:2.8.4")
     ksp("androidx.room:room-compiler:2.8.4")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
+    implementation(platform("com.google.firebase:firebase-bom:35.3.0"))
+    implementation("com.google.firebase:firebase-ai")
+    implementation("com.google.firebase:firebase-appcheck-debug")
+    implementation("com.google.firebase:firebase-appcheck-playintegrity")
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.json:json:20250517")
 }

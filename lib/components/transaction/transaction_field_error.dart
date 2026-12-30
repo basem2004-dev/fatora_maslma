@@ -4,6 +4,7 @@ import 'package:gap/gap.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../common/custom_text.dart';
 
+// رسالة الخطأ تحت الخانة
 class TransactionFieldError extends StatelessWidget {
   const TransactionFieldError({super.key, required this.message});
 

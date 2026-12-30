@@ -6,6 +6,7 @@ import '../../core/theme/app_text_styles.dart';
 import '../../models/customer_model.dart';
 import '../common/custom_text.dart';
 
+// بطاقة العميل في القوائم
 class CustomerCard extends StatelessWidget {
   const CustomerCard({
     super.key,
@@ -27,6 +28,7 @@ class CustomerCard extends StatelessWidget {
     final mintAvatar = inPicker || customer.isArchived;
     final String label;
     final Color color;
+    // النص واللون حسب حالة الرصيد
     if (customer.status == CustomerStatus.debt) {
       label = 'عليه';
       color = AppColors.debtAmount;
@@ -44,6 +46,7 @@ class CustomerCard extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
       child: Row(
         children: [
+          // أول حرف من اسم العميل
           CircleAvatar(
             radius: 18,
             backgroundColor: isDark && !mintAvatar
@@ -79,6 +82,7 @@ class CustomerCard extends StatelessWidget {
             ),
           ),
           const Gap(8),
+          // زر الاستعادة للعميل المؤرشف، ولغيره يظهر الرصيد
           if (onRestore != null)
             TextButton(
               onPressed: onRestore,

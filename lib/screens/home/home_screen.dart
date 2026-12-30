@@ -9,6 +9,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../models/recent_transaction.dart';
 
+// الشاشة الرئيسية
 class HomeScreen extends StatelessWidget {
   const HomeScreen({
     super.key,
@@ -45,14 +46,17 @@ class HomeScreen extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  // بطاقتا المبيعات والديون
                   _buildSummary(context),
                   Padding(
                     padding: EdgeInsets.symmetric(vertical: compact ? 14 : 22),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
+                        // زر تسجيل معاملة بالصوت
                         HomeVoiceButton(onTap: onVoiceTap, compact: compact),
                         Gap(compact ? 8 : 12),
+                        // زر تسجيل معاملة يدويًا
                         CustomButton(
                           text: 'تسجيل معاملة يدويًا',
                           onTap: onManualTap,
@@ -67,6 +71,7 @@ class HomeScreen extends StatelessWidget {
                       ],
                     ),
                   ),
+                  // عرض آخر 3 معاملات
                   RecentTransactions(
                     transactions: recentTransactions,
                     onRetry: todaySales == null ? onRetry : null,
@@ -85,6 +90,7 @@ class HomeScreen extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          // بطاقة إجمالي مبيعات اليوم
           Expanded(
             child: HomeSummaryCard(
               title: 'إجمالي مبيعات اليوم',
@@ -94,6 +100,7 @@ class HomeScreen extends StatelessWidget {
             ),
           ),
           const Gap(12),
+          // بطاقة إجمالي الديون
           Expanded(
             child: HomeSummaryCard(
               title: 'إجمالي الديون',

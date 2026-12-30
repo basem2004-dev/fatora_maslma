@@ -8,6 +8,7 @@ import 'transaction_card.dart';
 import 'transaction_details_dialog.dart';
 import '../common/custom_text.dart';
 
+// سجل المعاملات في شاشة تفاصيل العميل
 class TransactionHistory extends StatelessWidget {
   const TransactionHistory({super.key, required this.customer});
 

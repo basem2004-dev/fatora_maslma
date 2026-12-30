@@ -1,3 +1,4 @@
+// المسافات والارتفاعات المشتركة
 class AppSpacing {
   static const double pageHorizontal = 34;
   static const double appBarHeight = 72;

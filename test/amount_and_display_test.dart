@@ -3,6 +3,7 @@ import 'package:fatora/core/theme/app_theme.dart';
 import 'package:fatora/core/utils/name_formatter.dart';
 import 'package:fatora/core/utils/shekel.dart';
 import 'package:fatora/models/customer_model.dart';
+import 'package:fatora/models/transaction_type.dart';
 import 'package:fatora/repositories/fatora_repository.dart';
 import 'package:fatora/screens/add_customer/add_customer_screen.dart';
 import 'package:fatora/screens/main/main_screen.dart';
@@ -121,6 +122,27 @@ void main() {
     await tap(tester, 'تأكيد الحفظ');
     expect(find.text('فشل الحفظ'), findsOneWidget);
     expectErrorSnackBar(tester);
+  });
+
+  testWidgets('رصيد العميل الدائن يظهر بكلمة له بدل السالب', (tester) async {
+    const customer = CustomerModel(id: 'a', name: 'أحمد', balanceAgorot: -2050);
+    await open(
+      tester,
+      RecordTransactionScreen(
+        customers: const [customer],
+        initialCustomer: customer,
+        initialType: TransactionType.payment,
+        repository: FatoraRepository(),
+        onAddCustomer: () async => null,
+      ),
+    );
+    expect(find.text('20.50 ₪ له'), findsOneWidget);
+    await tester.enterText(find.byType(TextField).first, '10');
+    await tester.pumpAndSettle();
+    expect(find.text('30.50 ₪ له'), findsOneWidget);
+    await tap(tester, 'متابعة');
+    expect(find.text('30.50 ₪ له'), findsNWidgets(2));
+    expect(find.textContaining('-'), findsNothing);
   });
 
   testWidgets('فشل حفظ العميل يظهر بلون الخطأ والعنوان بحجمه الصحيح', (

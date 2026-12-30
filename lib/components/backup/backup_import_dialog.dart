@@ -6,6 +6,7 @@ import '../../core/theme/app_text_styles.dart';
 import '../common/custom_button.dart';
 import '../common/custom_text.dart';
 
+// نافذة تأكيد استيراد النسخة الاحتياطية
 class BackupImportDialog {
   static Future<bool> show(BuildContext context, String fileName) async {
     final colors = Theme.of(context).colorScheme;
@@ -46,6 +47,7 @@ class BackupImportDialog {
                 textAlign: TextAlign.center,
               ),
               const Gap(26),
+              // زر الاستيراد
               CustomButton(
                 width: 194,
                 text: 'نعم، استيراد',
@@ -53,6 +55,7 @@ class BackupImportDialog {
                 onTap: () => Navigator.pop(context, true),
               ),
               const Gap(12),
+              // زر الإلغاء
               CustomButton(
                 width: 194,
                 text: 'إلغاء',

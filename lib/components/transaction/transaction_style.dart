@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
 import '../../models/transaction_type.dart';
 
+// اسم نوع المعاملة وإشارته ولونه
 class TransactionStyle {
   static String label(TransactionType type, {bool short = false}) {
     switch (type) {
@@ -32,5 +33,12 @@ class TransactionStyle {
             ? AppColors.paidContainer
             : AppColors.paid;
     }
+  }
+
+  // إذا كان للعميل رصيد نكتب «له» بدل إشارة السالب
+  static String balance(String? amount) {
+    if (amount == null) return '—';
+    if (amount.startsWith('-')) return '${amount.substring(1)} ₪ له';
+    return '$amount ₪';
   }
 }

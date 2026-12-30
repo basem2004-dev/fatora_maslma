@@ -10,6 +10,7 @@ import '../common/feedback_snack_bar.dart';
 import 'customer_form_field.dart';
 import '../common/custom_text.dart';
 
+// نموذج إضافة العميل وتعديله
 class CustomerForm extends StatefulWidget {
   const CustomerForm({
     super.key,
@@ -55,6 +56,7 @@ class _CustomerFormState extends State<CustomerForm> {
     return 'الاسم هو الحقل الوحيد المطلوب\nيمكنك إضافة رقم الهاتف لاحقًا';
   }
 
+  // التأكد من صحة رقم الهاتف
   String? _validatePhone(String? value) {
     final phone = value?.trim() ?? '';
     if (phone.isEmpty) return null;
@@ -64,7 +66,7 @@ class _CustomerFormState extends State<CustomerForm> {
       return 'رقم الهاتف غير صحيح';
     }
     final digits = number.replaceFirst('+', '');
-    // رقم الجوال الذي يبدأ بـ 05 يتكون من عشر خانات.
+    // رقم الجوال الذي يبدأ بـ 05 يتكون من 10 أرقام
     final localMobile = RegExp(r'^[0٠۰][5٥۵]').hasMatch(digits);
     if (digits.length < (localMobile ? 10 : 7)) {
       return 'رقم الهاتف غير مكتمل';
@@ -75,6 +77,7 @@ class _CustomerFormState extends State<CustomerForm> {
     return null;
   }
 
+  // حفظ بيانات العميل
   Future<void> _submit() async {
     if (_saving || !_formKey.currentState!.validate()) return;
 
@@ -146,6 +149,7 @@ class _CustomerFormState extends State<CustomerForm> {
                           ),
                           const Gap(40),
                         ],
+                        // خانة اسم العميل
                         CustomerFormField(
                           label: 'اسم العميل',
                           editing: editing,
@@ -157,6 +161,7 @@ class _CustomerFormState extends State<CustomerForm> {
                               : null,
                         ),
                         const Gap(12),
+                        // خانة رقم الهاتف
                         CustomerFormField(
                           label: 'رقم الهاتف (اختياري)',
                           editing: editing,
@@ -186,6 +191,7 @@ class _CustomerFormState extends State<CustomerForm> {
                         ),
                         const Gap(32),
                         const Spacer(),
+                        // زر الحفظ
                         CustomButton(
                           text: _saving
                               ? 'جارٍ الحفظ…'
@@ -196,6 +202,7 @@ class _CustomerFormState extends State<CustomerForm> {
                         ),
                         if (editing) ...[
                           const Gap(18),
+                          // زر الإلغاء
                           CustomButton(
                             text: 'إلغاء',
                             color: theme.colorScheme.surface,

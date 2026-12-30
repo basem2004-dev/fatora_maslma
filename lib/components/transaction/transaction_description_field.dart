@@ -7,6 +7,7 @@ import '../../models/transaction_type.dart';
 import '../common/custom_text_field.dart';
 import '../common/custom_text.dart';
 
+// خانة وصف المعاملة
 class TransactionDescriptionField extends StatelessWidget {
   const TransactionDescriptionField({
     super.key,

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+// خانة الكتابة المستخدمة في كل التطبيق
 class CustomTextField extends StatelessWidget {
   const CustomTextField({
     super.key,
@@ -62,7 +63,6 @@ class CustomTextField extends StatelessWidget {
       minLines: minLines,
       maxLines: maxLines,
       style: style,
-      // باقي الحدود والمسافات تأتي من AppTheme.
       decoration: InputDecoration(
         labelText: label,
         hintText: hint,

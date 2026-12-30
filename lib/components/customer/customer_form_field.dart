@@ -5,6 +5,7 @@ import '../../core/theme/app_text_styles.dart';
 import '../common/custom_text.dart';
 import '../common/custom_text_field.dart';
 
+// خانة في نموذج العميل: الاسم أو رقم الهاتف
 class CustomerFormField extends StatelessWidget {
   const CustomerFormField({
     super.key,

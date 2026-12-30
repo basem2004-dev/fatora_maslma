@@ -1,6 +1,7 @@
 import '../core/utils/shekel.dart';
 import 'transaction_type.dart';
 
+// بيانات المعاملة
 class TransactionModel {
   const TransactionModel({
     this.id,
@@ -18,6 +19,7 @@ class TransactionModel {
   final DateTime createdAt;
   final String balanceAfter;
 
+  // قراءة المعاملة من قاعدة البيانات
   factory TransactionModel.fromMap(Map data, int balance) {
     return TransactionModel(
       id: data['id'] as String?,

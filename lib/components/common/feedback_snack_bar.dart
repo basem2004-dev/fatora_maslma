@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import 'custom_text.dart';
 
+// رسالة الخطأ أسفل الشاشة
 void showErrorSnackBar(BuildContext context, String message, {Object? error}) {
   final reason = error is PlatformException ? error.message : null;
   final messenger = ScaffoldMessenger.of(context);

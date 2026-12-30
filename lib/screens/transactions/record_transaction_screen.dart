@@ -20,6 +20,7 @@ import '../../repositories/fatora_repository.dart';
 import 'voice_transaction_screen.dart';
 import '../../components/common/custom_text.dart';
 
+// شاشة تسجيل معاملة
 class RecordTransactionScreen extends StatefulWidget {
   const RecordTransactionScreen({
     super.key,
@@ -74,6 +75,7 @@ class _RecordTransactionScreenState extends State<RecordTransactionScreen> {
     super.dispose();
   }
 
+  // إملاء الوصف بالصوت
   Future<void> _dictateDescription() async {
     final words = await VoiceTransactionScreen.show(
       context,
@@ -89,6 +91,7 @@ class _RecordTransactionScreenState extends State<RecordTransactionScreen> {
     );
   }
 
+  // اختيار العميل من القائمة
   Future<void> _selectCustomer() async {
     FocusScope.of(context).unfocus();
     final theme = Theme.of(context);
@@ -120,6 +123,7 @@ class _RecordTransactionScreenState extends State<RecordTransactionScreen> {
     setState(() => _selectedCustomer = customer);
   }
 
+  // التأكد من صحة المبلغ
   String? _validateAmount(String? text) {
     final amount = text ?? '';
     if ((Shekel.parse(amount) ?? 0) <= 0) {
@@ -134,6 +138,7 @@ class _RecordTransactionScreenState extends State<RecordTransactionScreen> {
     return null;
   }
 
+  // التأكد من الخانات والانتقال إلى أول خطأ
   bool _validateForm() {
     final errors = _formKey.currentState!.validateGranularly();
     if (errors.isEmpty) return true;
@@ -149,6 +154,7 @@ class _RecordTransactionScreenState extends State<RecordTransactionScreen> {
     return false;
   }
 
+  // مراجعة المعاملة ثم حفظها
   Future<void> _continue() async {
     if (_saving) return;
     FocusScope.of(context).unfocus();
@@ -202,6 +208,7 @@ class _RecordTransactionScreenState extends State<RecordTransactionScreen> {
             toolbarHeight: AppSpacing.appBarHeight,
             leading: BackButton(onPressed: () => Navigator.pop(context)),
             actions: [
+              // زر الميكروفون لإملاء الوصف
               IconButton(
                 tooltip: 'إملاء وصف المعاملة',
                 icon: const Icon(Icons.mic_none_rounded),
@@ -223,6 +230,7 @@ class _RecordTransactionScreenState extends State<RecordTransactionScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    // ملاحظة تظهر بعد التسجيل بالصوت
                     if (widget.notice.isNotEmpty) ...[
                       Container(
                         padding: const EdgeInsets.all(14),
@@ -242,6 +250,7 @@ class _RecordTransactionScreenState extends State<RecordTransactionScreen> {
                       style: AppTextStyles.fieldLabel,
                     ),
                     const Gap(10),
+                    // اختيار العميل
                     FormField<CustomerModel>(
                       key: _customerKey,
                       initialValue: widget.initialCustomer,
@@ -273,6 +282,7 @@ class _RecordTransactionScreenState extends State<RecordTransactionScreen> {
                       ),
                     ),
                     const Gap(20),
+                    // اختيار نوع المعاملة
                     FormField<TransactionType>(
                       initialValue: widget.initialType,
                       autovalidateMode:
@@ -295,6 +305,7 @@ class _RecordTransactionScreenState extends State<RecordTransactionScreen> {
                       ),
                     ),
                     const Gap(12),
+                    // خانة المبلغ
                     FormField<String>(
                       initialValue: _amountController.text,
                       validator: _validateAmount,
@@ -313,11 +324,13 @@ class _RecordTransactionScreenState extends State<RecordTransactionScreen> {
                       ),
                     ),
                     const Gap(18),
+                    // خانة الوصف
                     TransactionDescriptionField(
                       controller: _descriptionController,
                       type: _selectedType,
                     ),
                     const Gap(16),
+                    // الرصيد بعد العملية
                     if (_selectedCustomer != null && _selectedType != null)
                       TransactionBalancePreview(
                         type: _selectedType!,
@@ -325,6 +338,7 @@ class _RecordTransactionScreenState extends State<RecordTransactionScreen> {
                         amountController: _amountController,
                       ),
                     const Gap(40),
+                    // زر المتابعة
                     CustomButton(
                       text: _saving ? 'جارٍ الحفظ…' : 'متابعة',
                       onTap: _saving ? null : _continue,

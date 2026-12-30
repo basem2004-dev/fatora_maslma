@@ -6,6 +6,7 @@ import '../../components/customer/customer_form.dart';
 import '../../repositories/fatora_repository.dart';
 import '../../components/common/custom_text.dart';
 
+// شاشة إضافة عميل
 class AddCustomerScreen extends StatelessWidget {
   const AddCustomerScreen({
     super.key,

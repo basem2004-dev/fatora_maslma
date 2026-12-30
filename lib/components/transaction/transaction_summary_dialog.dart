@@ -8,6 +8,7 @@ import '../../models/transaction_type.dart';
 import '../common/custom_text.dart';
 import 'transaction_style.dart';
 
+// نافذة بيانات المعاملة، وتُستخدم للتأكيد وللتفاصيل
 class TransactionSummaryDialog extends StatelessWidget {
   const TransactionSummaryDialog({
     super.key,
@@ -98,7 +99,7 @@ class TransactionSummaryDialog extends StatelessWidget {
                   const Gap(6),
                   _ReviewRow(
                     label: 'الرصيد بعد العملية',
-                    value: balanceAfter == null ? '—' : '$balanceAfter ₪',
+                    value: TransactionStyle.balance(balanceAfter),
                     isNumeric: true,
                   ),
                   if (date != null) ...[
@@ -154,6 +155,7 @@ class TransactionSummaryDialog extends StatelessWidget {
   }
 }
 
+// سطر فيه عنوان وقيمة
 class _ReviewRow extends StatelessWidget {
   const _ReviewRow({
     required this.label,

@@ -1,5 +1,6 @@
 import 'transaction_type.dart';
 
+// معاملة ضمن آخر 3 معاملات
 class RecentTransaction {
   const RecentTransaction({
     this.customerId,

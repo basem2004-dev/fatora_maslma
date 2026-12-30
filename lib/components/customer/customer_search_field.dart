@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../common/custom_text_field.dart';
 
+// خانة البحث عن عميل
 class CustomerSearchField extends StatelessWidget {
   const CustomerSearchField({
     super.key,

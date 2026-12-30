@@ -1,11 +1,14 @@
 import 'dart:async';
-import 'dart:convert';
-import 'dart:io';
 
+import 'package:fatora/components/customer/customer_card.dart';
+import 'package:fatora/components/customer/customer_match_dialog.dart';
 import 'package:fatora/components/transaction/transaction_type_selector.dart';
 import 'package:fatora/components/transaction/voice_parse_dialog.dart';
 import 'package:fatora/core/theme/app_theme.dart';
+import 'package:fatora/core/utils/name_formatter.dart';
 import 'package:fatora/models/transaction_type.dart';
+import 'package:fatora/models/voice_parse_result.dart';
+import 'package:fatora/repositories/fatora_repository.dart';
 import 'package:fatora/screens/main/main_screen.dart';
 import 'package:fatora/screens/transactions/record_transaction_screen.dart';
 import 'package:fatora/screens/transactions/voice_transaction_screen.dart';
@@ -18,83 +21,31 @@ import 'package:shared_preferences/shared_preferences.dart';
 const channel = MethodChannel('fatora/room');
 const words = 'سجل على خالد 35 شيكل سكر';
 
-// سيرفر وهمي: يحفظ الطلبات، ولا يرد إلا عند استدعاء reply.
-class FakeServer extends HttpOverrides {
-  final requests = <Map>[];
-  final _response = Completer<HttpClientResponse>();
+// يمثّل التحليل في Kotlin: يحفظ ما أُرسل إليه، ولا يرد إلا عند استدعاء reply.
+class FakeParser {
+  final requests = <Object?>[];
+  final _response = Completer<Map>();
 
-  void reply(int status, Map body) {
-    _response.complete(FakeResponse(status, utf8.encode(jsonEncode(body))));
+  Future<Map> parse(MethodCall call) {
+    requests.add(call.arguments);
+    return _response.future;
   }
 
-  void disconnect() {
-    _response.completeError(const SocketException('no server'));
-  }
+  void reply(Map body) => _response.complete(body);
 
-  @override
-  HttpClient createHttpClient(SecurityContext? context) => FakeClient(this);
-}
-
-class FakeClient extends Fake implements HttpClient {
-  FakeClient(this.server);
-
-  final FakeServer server;
-
-  @override
-  Future<HttpClientRequest> postUrl(Uri url) async => FakeRequest(server);
-
-  @override
-  void close({bool force = false}) {}
-}
-
-class FakeRequest extends Fake implements HttpClientRequest {
-  FakeRequest(this.server);
-
-  final FakeServer server;
-
-  @override
-  final HttpHeaders headers = FakeHeaders();
-
-  @override
-  void write(Object? object) => server.requests.add(jsonDecode('$object'));
-
-  @override
-  Future<HttpClientResponse> close() => server._response.future;
-}
-
-class FakeHeaders extends Fake implements HttpHeaders {
-  @override
-  set contentType(ContentType? value) {}
-}
-
-class FakeResponse extends StreamView<List<int>> implements HttpClientResponse {
-  FakeResponse(this.statusCode, List<int> body) : super(Stream.value(body));
-
-  @override
-  final int statusCode;
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+  void fail(Object error) => _response.completeError(error);
 }
 
 Map<String, Object?> result({
-  bool success = true,
-  String? type = 'DEBT',
-  String? customerId,
+  String? type = 'debt',
+  int? amount = 3500,
   String? customerName = 'خالد',
-  String message = '',
 }) {
   return {
-    'success': success,
-    'messageAr': message,
-    'transaction': {
-      'type': type,
-      'amount': 3500,
-      'amountInShekels': '35.00',
-      'product': 'سكر',
-      'customerName': customerName,
-      'matchedCustomerId': customerId,
-    },
+    'type': type,
+    'amount': amount,
+    'customerName': customerName,
+    'product': 'سكر',
   };
 }
 
@@ -104,19 +55,34 @@ void main() {
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
   final form = find.byType(RecordTransactionScreen);
   final waiting = find.byType(VoiceParseDialog);
-  late FakeServer server;
+  late FakeParser parser;
   late List<MethodCall> saved;
 
   setUp(() {
     saved = [];
     messenger.setMockMethodCallHandler(channel, (call) async {
       if (call.method == 'allTransactions') return [];
+      if (call.method == 'parseVoice') return parser.parse(call);
       if (call.method != 'load') saved.add(call);
       return {
         'customers': [
           {'id': 'a', 'name': 'أحمد', 'balance': 0, 'isArchived': false},
           {'id': 'b', 'name': 'سامي', 'balance': 0, 'isArchived': false},
           {'id': 'c', 'name': 'قديم', 'balance': 0, 'isArchived': true},
+          {'id': 'f', 'name': 'محمود علي', 'balance': 0, 'isArchived': false},
+          {'id': 'g', 'name': 'أبو محمود', 'balance': 0, 'isArchived': false},
+          {'id': 'h', 'name': 'محمود سالم', 'balance': 0, 'isArchived': false},
+          {'id': 'i', 'name': 'محمود زيد', 'balance': 0, 'isArchived': true},
+          {'id': 'j', 'name': 'نور الدين', 'balance': 0, 'isArchived': false},
+          {'id': 'k', 'name': 'نور', 'balance': 0, 'isArchived': false},
+          {'id': 'd', 'name': 'ليلى', 'balance': 0, 'isArchived': false},
+          {
+            'id': 'e',
+            'name': 'ليلي',
+            'phone': '0599000002',
+            'balance': 4500,
+            'isArchived': false,
+          },
         ],
         'recent': [],
       };
@@ -126,10 +92,7 @@ void main() {
 
   // نغلق شاشة الصوت بالنص مباشرة لأن الميكروفون غير متاح في الاختبار.
   Future<void> speak(WidgetTester tester, String? text) async {
-    final original = HttpOverrides.current;
-    server = FakeServer();
-    HttpOverrides.global = server;
-    addTearDown(() => HttpOverrides.global = original);
+    parser = FakeParser();
     SharedPreferences.setMockInitialValues({'storeName': 'متجر الاختبار'});
     tester.view.physicalSize = const Size(393, 852);
     tester.view.devicePixelRatio = 1;
@@ -168,15 +131,15 @@ void main() {
       .widget<TransactionTypeSelector>(find.byType(TransactionTypeSelector))
       .selectedType;
 
-  testWidgets('التسجيل اليدوي يفتح النموذج فورًا دون الاتصال بالسيرفر', (
+  testWidgets('التسجيل اليدوي يفتح النموذج فورًا دون طلب التحليل', (
     tester,
   ) async {
     await speak(tester, '');
     expect(form, findsOneWidget);
     expect(waiting, findsNothing);
-    expect(server.requests, isEmpty);
+    expect(parser.requests, isEmpty);
     expect(selectedType(tester), TransactionType.debt);
-    expect(find.textContaining('تعذّر الاتصال'), findsNothing);
+    expect(find.textContaining('تعذّر تحليل'), findsNothing);
   });
 
   testWidgets('إرشاد الصوت كامل من الرئيسية وللوصف فقط من النموذج', (
@@ -194,7 +157,7 @@ void main() {
   testWidgets('إلغاء شاشة الصوت لا يفتح النموذج', (tester) async {
     await speak(tester, null);
     expect(form, findsNothing);
-    expect(server.requests, isEmpty);
+    expect(parser.requests, isEmpty);
   });
 
   testWidgets('يظهر الانتظار ثم تُعبّأ البيانات ويمكن تغيير العميل', (
@@ -204,23 +167,18 @@ void main() {
     expect(waiting, findsOneWidget);
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
     expect(form, findsNothing);
-    expect(server.requests.single['text'], words);
-    // العميل المؤرشف لا يُرسل.
-    expect(server.requests.single['customers'], [
-      {'id': 'a', 'name': 'أحمد'},
-      {'id': 'b', 'name': 'سامي'},
+    // تُرسل الجملة وحدها دون قائمة العملاء.
+    expect(parser.requests, [
+      {'text': words},
     ]);
 
-    server.reply(
-      200,
-      result(type: 'PAYMENT', customerId: 'a', customerName: 'احمد'),
-    );
+    parser.reply(result(type: 'payment', customerName: 'احمد'));
     await tester.pumpAndSettle();
     expect(waiting, findsNothing);
     expect(form, findsOneWidget);
     expect(selectedType(tester), TransactionType.payment);
     expect(find.text('أحمد'), findsOneWidget);
-    expect(find.text('35.00'), findsOneWidget);
+    expect(find.text('35'), findsOneWidget);
     expect(find.text('سكر'), findsOneWidget);
 
     await tap(tester, 'أحمد');
@@ -230,13 +188,13 @@ void main() {
   });
 
   testWidgets(
-    'المتابعة يدويًا لا تنتظر السيرفر والرد المتأخر لا يغلق النموذج',
+    'المتابعة يدويًا لا تنتظر التحليل والرد المتأخر لا يغلق النموذج',
     (tester) async {
       await speak(tester, words);
       await tester.tap(find.text('المتابعة يدويًا'));
       await tester.pump();
       // الرد يصل أثناء إغلاق نافذة الانتظار.
-      server.reply(200, result(customerId: 'a'));
+      parser.reply(result(customerName: 'أحمد'));
       await tester.pumpAndSettle();
       expect(waiting, findsNothing);
       expect(form, findsOneWidget);
@@ -246,9 +204,8 @@ void main() {
 
   testWidgets('اسم العميل غير المسجّل يظهر ويُعبّأ عند إضافته', (tester) async {
     await speak(tester, words);
-    server.reply(200, result(success: false, message: 'اختر العميل الصحيح'));
+    parser.reply(result());
     await tester.pumpAndSettle();
-    expect(find.textContaining('اختر العميل الصحيح'), findsOneWidget);
     expect(find.textContaining('اسم العميل في التسجيل: خالد'), findsOneWidget);
 
     await tap(tester, 'اختر العميل');
@@ -259,21 +216,20 @@ void main() {
     expect(find.widgetWithText(TextFormField, 'خالد'), findsOneWidget);
   });
 
-  testWidgets('إذا لم يرجع السيرفر اسم العميل يبقى الكلام كاملًا', (
-    tester,
-  ) async {
+  testWidgets('إذا لم يُعرف اسم العميل يبقى الكلام كاملًا', (tester) async {
     await speak(tester, words);
-    server.reply(200, result(success: false, customerName: null));
+    parser.reply(result(customerName: null));
     await tester.pumpAndSettle();
     expect(find.text(words), findsOneWidget);
-    expect(find.text('35.00'), findsOneWidget);
+    expect(find.text('35'), findsOneWidget);
   });
 
   testWidgets('النوع غير الواضح لا يصبح دينًا ويجب اختياره', (tester) async {
     await speak(tester, words);
-    server.reply(200, result(success: false, type: null, customerId: 'a'));
+    parser.reply(result(type: null, customerName: 'أحمد'));
     await tester.pumpAndSettle();
     expect(selectedType(tester), isNull);
+    expect(find.text('أكمل ما لم يتضح: نوع المعاملة.'), findsOneWidget);
 
     await tap(tester, 'متابعة');
     expect(find.text('الرجاء اختيار نوع المعاملة'), findsOneWidget);
@@ -284,32 +240,126 @@ void main() {
     expect(selectedType(tester), TransactionType.paid);
   });
 
-  testWidgets('رسالة السيرفر تظهر كما هي ويبقى النص', (tester) async {
-    const message = 'طلبات كثيرة جداً في وقت قصير. انتظر لحظة وحاول مرة أخرى.';
+  testWidgets('العميل المؤرشف لا يُختار تلقائيًا', (tester) async {
     await speak(tester, words);
-    server.reply(429, {'success': false, 'messageAr': message});
+    parser.reply(result(customerName: 'قديم'));
     await tester.pumpAndSettle();
-    expect(find.text(message), findsOneWidget);
+    expect(find.byType(CustomerMatchDialog), findsNothing);
+    expect(find.text('اختر العميل'), findsOneWidget);
+    expect(find.textContaining('اسم العميل في التسجيل: قديم'), findsOneWidget);
+  });
+
+  testWidgets('إذا تكرر الاسم يختار المستخدم بين العملاء', (tester) async {
+    await speak(tester, words);
+    parser.reply(result(customerName: 'ليلى'));
+    await tester.pumpAndSettle();
+    expect(find.byType(CustomerMatchDialog), findsOneWidget);
+    expect(find.byType(CustomerCard), findsNWidgets(2));
+    expect(find.text('0599000002'), findsOneWidget);
+    expect(form, findsNothing);
+
+    await tap(tester, '0599000002');
+    expect(find.byType(CustomerMatchDialog), findsNothing);
+    final screen = tester.widget<RecordTransactionScreen>(form);
+    expect(screen.initialCustomer?.id, 'e');
+    expect(screen.notice, isEmpty);
+    expect(find.text('35'), findsOneWidget);
+    expect(find.text('سكر'), findsOneWidget);
+  });
+
+  testWidgets('الأسماء القريبة تُعرض للاختيار والاسم المطابق أولًا', (
+    tester,
+  ) async {
+    const expected = {
+      // لا يظهر «أبو محمود» ولا المؤرشف «محمود زيد».
+      'محمود': ['f', 'h'],
+      'نور': ['k', 'j'],
+    };
+    for (final MapEntry(key: name, value: ids) in expected.entries) {
+      await tester.pumpWidget(const SizedBox());
+      await speak(tester, words);
+      parser.reply(result(customerName: name));
+      await tester.pumpAndSettle();
+      expect(find.text('الاسم في التسجيل: $name'), findsOneWidget);
+      final cards = tester.widgetList<CustomerCard>(find.byType(CustomerCard));
+      expect(cards.map((card) => card.customer.id), ids);
+
+      await tester.tap(find.byType(CustomerCard).last);
+      await tester.pumpAndSettle();
+      final screen = tester.widget<RecordTransactionScreen>(form);
+      expect(screen.initialCustomer?.id, ids.last);
+    }
+  });
+
+  testWidgets('الاسم الكامل يُختار مباشرة دون نافذة', (tester) async {
+    await speak(tester, words);
+    parser.reply(result(customerName: 'محمود علي'));
+    await tester.pumpAndSettle();
+    expect(find.byType(CustomerMatchDialog), findsNothing);
+    final screen = tester.widget<RecordTransactionScreen>(form);
+    expect(screen.initialCustomer?.id, 'f');
+  });
+
+  testWidgets('إذا لم يختر أحدًا من الأسماء المكررة يبقى العميل فارغًا', (
+    tester,
+  ) async {
+    await speak(tester, words);
+    parser.reply(result(customerName: 'ليلى'));
+    await tester.pumpAndSettle();
+    await tap(tester, 'عميل آخر');
+    expect(find.text('اختر العميل'), findsOneWidget);
+    expect(find.textContaining('اسم العميل في التسجيل: ليلى'), findsOneWidget);
+    expect(find.text('35'), findsOneWidget);
+  });
+
+  testWidgets('انتهاء الحد المجاني يفتح النموذج مع النص ورسالة واضحة', (
+    tester,
+  ) async {
+    await speak(tester, words);
+    parser.fail(
+      PlatformException(
+        code: 'parseVoice',
+        message: 'وصلت خدمة التحليل إلى حدّها المجاني. أكمل البيانات يدويًا.',
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.textContaining('حدّها المجاني'), findsOneWidget);
     expect(find.text(words), findsOneWidget);
     expect(selectedType(tester), isNull);
   });
 
-  testWidgets('انقطاع السيرفر يفتح النموذج مع النص ورسالة واضحة', (
+  testWidgets('انقطاع الاتصال يفتح النموذج مع النص ورسالة واضحة', (
     tester,
   ) async {
     await speak(tester, words);
-    server.disconnect();
+    parser.fail(PlatformException(code: 'parseVoice'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('تعذّر الاتصال بخدمة تحليل'), findsOneWidget);
+    expect(find.textContaining('تعذّر تحليل المعاملة'), findsOneWidget);
     expect(find.text(words), findsOneWidget);
   });
 
-  testWidgets('السيرفر الذي لا يرد لا يعلّق التطبيق', (tester) async {
-    await speak(tester, words);
-    await tester.pump(const Duration(seconds: 25));
-    await tester.pumpAndSettle();
-    expect(waiting, findsNothing);
-    expect(form, findsOneWidget);
-    expect(find.textContaining('تعذّر الاتصال بخدمة تحليل'), findsOneWidget);
+  test('المبلغ يصل بالأغورات ويُعرض بالشيكل', () {
+    const expected = {2050: '20.50', 3500: '35', null: null};
+    for (final MapEntry(key: amount, value: shown) in expected.entries) {
+      final parsed = VoiceParseResult.fromMap(result(amount: amount));
+      expect(parsed.amount, shown, reason: '$amount');
+    }
+  });
+
+  test('خارج أندرويد يرجع التحليل رسالة بدل خطأ', () async {
+    messenger.setMockMethodCallHandler(channel, null);
+    final parsed = await FatoraRepository().parseVoice(words);
+    expect(parsed.message, startsWith('تعذّر تحليل المعاملة'));
+  });
+
+  test('مقارنة الأسماء لا تتأثر بشكل الحروف', () {
+    expect(
+      NameFormatter.normalize(' ابو  احمد'),
+      NameFormatter.normalize('أبُو أحمد'),
+    );
+    expect(
+      NameFormatter.normalize('أحمد'),
+      isNot(NameFormatter.normalize('أبو أحمد')),
+    );
   });
 }

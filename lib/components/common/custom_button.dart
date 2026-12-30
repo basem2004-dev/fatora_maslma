@@ -4,6 +4,7 @@ import 'package:gap/gap.dart';
 import '../../core/theme/app_text_styles.dart';
 import 'custom_text.dart';
 
+// الزر المستخدم في كل التطبيق
 class CustomButton extends StatelessWidget {
   const CustomButton({
     super.key,
@@ -41,6 +42,7 @@ class CustomButton extends StatelessWidget {
     var foreground =
         textColor ?? (outlined ? colors.onSurface : colors.onPrimary);
     var border = side ?? BorderSide(color: colors.outline);
+    // ألوان الزر المعطّل
     if (onTap == null) {
       background = colors.onSurface.withValues(alpha: 0.1);
       foreground = colors.onSurface.withValues(alpha: 0.5);

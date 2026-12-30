@@ -1,3 +1,4 @@
+//باسم
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -7,9 +8,9 @@ import '../../components/common/app_bottom_navigation_bar.dart';
 import '../../components/common/custom_button.dart';
 import '../../components/common/custom_text.dart';
 import '../../components/common/feedback_snack_bar.dart';
+import '../../components/customer/customer_match_dialog.dart';
 import '../../components/customer/restore_customer_dialog.dart';
 import '../../components/transaction/voice_parse_dialog.dart';
-import '../../core/network/fatora_voice_api.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../core/utils/name_formatter.dart';
@@ -38,6 +39,7 @@ import '../transactions/voice_transaction_screen.dart';
 
 void _ignoreThemeMode(ThemeMode mode) {}
 
+// الشاشة التي تجمع الرئيسية والعملاء والإعدادات وتتنقل بينها
 class MainScreen extends StatefulWidget {
   const MainScreen({
     super.key,
@@ -53,12 +55,12 @@ class MainScreen extends StatefulWidget {
 }
 
 class _MainScreenState extends State<MainScreen> {
+  // رقم الصفحة المفتوحة: 0 الرئيسية، 1 العملاء، 2 الإعدادات
   int _currentIndex = 0;
   int _restoreCount = 0;
 
   final _repository = FatoraRepository();
   final _storeProfile = StoreProfileRepository();
-  final _voiceApi = FatoraVoiceApi();
 
   List<CustomerModel> get _customers => _repository.customers;
   bool _loading = true;
@@ -80,6 +82,7 @@ class _MainScreenState extends State<MainScreen> {
     _load();
   }
 
+  // تحديث مبيعات اليوم عند بداية يوم جديد
   void _checkSalesDay() {
     final now = DateTime.now();
     if (!DateUtils.isSameDay(_salesDay, now) && !_loading && !_loadFailed) {
@@ -95,10 +98,10 @@ class _MainScreenState extends State<MainScreen> {
   void dispose() {
     _midnightTimer?.cancel();
     _lifecycle.dispose();
-    _voiceApi.close();
     super.dispose();
   }
 
+  // تحميل البيانات عند فتح التطبيق
   Future<void> _load() async {
     try {
       _storeName = await _storeProfile.loadStoreName() ?? '';
@@ -120,10 +123,12 @@ class _MainScreenState extends State<MainScreen> {
     if (mounted) setState(() => _loading = false);
   }
 
+  // تحديث مبيعات اليوم وآخر 3 معاملات
   Future<void> _refreshHomeData() async {
     try {
       final entries = await _loadAllTransactions();
       final today = DateTime.now();
+      // مبيعات اليوم هي الديون والمشتريات المدفوعة، بدون الدفعات
       var sales = 0;
       for (final entry in entries) {
         final date = entry.transaction.createdAt;
@@ -132,6 +137,7 @@ class _MainScreenState extends State<MainScreen> {
           sales += Shekel.parse(entry.transaction.amount) ?? 0;
         }
       }
+      // آخر 3 معاملات
       final recent = [
         for (final entry in entries.take(3))
           RecentTransaction(
@@ -150,7 +156,7 @@ class _MainScreenState extends State<MainScreen> {
       });
     } catch (_) {
       if (!mounted) return;
-      // عند الفشل لا نعرض صفرًا لأن المبيعات غير معروفة.
+      // عند الفشل لا نعرض صفرًا لأن المبيعات غير معروفة
       setState(() {
         _todaySales = null;
         _homeRecent.clear();
@@ -158,9 +164,11 @@ class _MainScreenState extends State<MainScreen> {
     }
   }
 
+  // العملاء غير المؤرشفين
   Iterable<CustomerModel> get _activeCustomers =>
       _customers.where((customer) => !customer.isArchived);
 
+  // فتح شاشة إضافة عميل
   Future<CustomerModel?> _addCustomer({
     bool showCustomers = true,
     String? name,
@@ -186,6 +194,7 @@ class _MainScreenState extends State<MainScreen> {
     return customer;
   }
 
+  // فتح شاشة تعديل العميل
   Future<void> _editCustomer(CustomerModel customer) async {
     final index = _customers.indexOf(customer);
     if (index == -1 || customer.isArchived) return;
@@ -202,6 +211,7 @@ class _MainScreenState extends State<MainScreen> {
     _showSuccess('تم تعديل بيانات العميل');
   }
 
+  // رسالة النجاح أسفل الشاشة
   void _showSuccess(String message) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
@@ -227,46 +237,66 @@ class _MainScreenState extends State<MainScreen> {
       );
   }
 
+  // تسجيل معاملة بالصوت
   Future<void> _openVoiceScreen() async {
     final transcript = await VoiceTransactionScreen.show(context);
     if (!mounted || transcript == null) return;
 
+    // اختار المستخدم التسجيل اليدوي
     if (transcript.isEmpty) {
       await _openTransactionScreen();
       return;
     }
 
+    // تحليل الكلام لاستخراج العميل والمبلغ والنوع
     final result = await VoiceParseDialog.show(
       context,
-      _voiceApi.parseText(transcript, _activeCustomers),
+      _repository.parseVoice(transcript),
     );
     if (!mounted) return;
-    final parsed = result?.transaction;
-    CustomerModel? customer;
-    if (parsed?.customerId != null) {
-      customer = _activeCustomers
-          .where((item) => item.id == parsed!.customerId)
-          .firstOrNull;
+    // البحث عن العميل بالاسم الذي ذُكر في التسجيل
+    final spokenName = result?.customerName ?? '';
+    final name = NameFormatter.normalize(spokenName);
+    final same = <CustomerModel>[];
+    final close = <CustomerModel>[];
+    for (final item in _activeCustomers) {
+      final itemName = NameFormatter.normalize(item.name);
+      if (itemName == name) {
+        same.add(item);
+      } else if (itemName.startsWith('$name ')) {
+        // «أحمد» قريب من «أحمد علي»، وليس من «أبو أحمد»
+        close.add(item);
+      }
     }
-    final unknownName = customer == null ? parsed?.customerName : null;
-    // إذا لم يُعرف العميل نُبقي الكلام كاملًا حتى لا يضيع اسمه.
+    // إذا وُجد أكثر من اسم متشابه يختار المستخدم بينهم
+    var customer = same.firstOrNull;
+    if (same.length > 1 || close.isNotEmpty) {
+      customer = await CustomerMatchDialog.show(context, spokenName, [
+        ...same,
+        ...close,
+      ]);
+      if (!mounted) return;
+    }
+    final unknownName = customer == null ? result?.customerName : null;
+    // إذا لم يُعرف العميل نضع الكلام كاملًا في الوصف
     final product = customer == null && unknownName == null
         ? null
-        : parsed?.product;
+        : result?.product;
     await _openTransactionScreen(
       customer: customer,
       canChangeCustomer: true,
       newCustomerName: unknownName,
-      type: parsed?.type,
-      initialAmount: parsed?.amount ?? '',
+      type: result?.type,
+      initialAmount: result?.amount ?? '',
       initialDescription: product ?? transcript,
       notice: [
-        if (result != null && !result.success) result.message,
+        if (result != null && result.message.isNotEmpty) result.message,
         if (unknownName != null) 'اسم العميل في التسجيل: $unknownName',
       ].join('\n'),
     );
   }
 
+  // فتح شاشة تسجيل معاملة
   Future<void> _openTransactionScreen({
     CustomerModel? customer,
     bool canChangeCustomer = false,
@@ -299,11 +329,13 @@ class _MainScreenState extends State<MainScreen> {
     _showSuccess('تم حفظ المعاملة');
   }
 
+  // تحميل كل المعاملات
   Future<List<TransactionEntry>> _loadAllTransactions() async {
     if (!FatoraRepository.supported) return [];
     return _repository.loadAllTransactions();
   }
 
+  // فتح شاشة تعديل المعاملة
   Future<bool> _editTransaction(TransactionEntry entry) async {
     if (entry.customer.isArchived) return false;
     final result = await Navigator.push<TransactionEditResult>(
@@ -328,6 +360,7 @@ class _MainScreenState extends State<MainScreen> {
     return true;
   }
 
+  // فتح شاشة كل المعاملات
   Future<void> _openAllTransactions() async {
     await Navigator.push<void>(
       context,
@@ -340,6 +373,7 @@ class _MainScreenState extends State<MainScreen> {
     );
   }
 
+  // فتح شاشة كشف المبيعات
   Future<void> _openSalesReport() async {
     await Navigator.push<void>(
       context,
@@ -350,6 +384,7 @@ class _MainScreenState extends State<MainScreen> {
     );
   }
 
+  // فتح شاشة النسخ الاحتياطي
   Future<void> _openBackupScreen() async {
     final restored = await Navigator.push<bool>(
       context,
@@ -362,6 +397,7 @@ class _MainScreenState extends State<MainScreen> {
     _showSuccess('تم استيراد النسخة الاحتياطية');
   }
 
+  // فتح شاشة بيانات المتجر
   Future<void> _editStoreProfile() async {
     final name = await Navigator.push<String>(
       context,
@@ -373,11 +409,13 @@ class _MainScreenState extends State<MainScreen> {
     setState(() => _storeName = name);
   }
 
+  // تغيير مظهر التطبيق
   void _changeThemeMode(ThemeMode mode) {
     setState(() => _themeMode = mode);
     widget.onThemeModeChanged(mode);
   }
 
+  // حذف كل البيانات بعد التأكيد
   Future<void> _deleteAllData() async {
     final confirmed = await showDialog<bool>(
       context: context,
@@ -424,6 +462,7 @@ class _MainScreenState extends State<MainScreen> {
     }
   }
 
+  // فتح أرشيف العملاء
   Future<void> _openArchiveScreen() async {
     await Navigator.push<void>(
       context,
@@ -437,9 +476,10 @@ class _MainScreenState extends State<MainScreen> {
     );
   }
 
+  // فتح تفاصيل العميل
   Future<bool> _openCustomerDetails(CustomerModel customer) async {
     FocusScope.of(context).unfocus();
-    // تحميل السجل يستبدل كائن العميل، لذلك نبحث بالمعرّف.
+    // تحميل السجل يستبدل كائن العميل، لذلك نبحث بالمعرّف
     final index = customer.id == null
         ? _customers.indexOf(customer)
         : _customers.indexWhere((item) => item.id == customer.id);
@@ -481,12 +521,14 @@ class _MainScreenState extends State<MainScreen> {
     return _changeArchiveState(_customers[index], !customer.isArchived);
   }
 
+  // استعادة عميل من الأرشيف
   Future<bool> _restoreCustomer(CustomerModel customer) async {
     final confirmed = await RestoreCustomerDialog.show(context, customer.name);
     if (!mounted || confirmed != true) return false;
     return _changeArchiveState(customer, false);
   }
 
+  // أرشفة العميل أو استعادته
   Future<bool> _changeArchiveState(
     CustomerModel customer,
     bool archived,
@@ -514,6 +556,7 @@ class _MainScreenState extends State<MainScreen> {
     return true;
   }
 
+  // التنقل بين الصفحات
   void _selectTab(int index) {
     if (_currentIndex == index) return;
     FocusScope.of(context).unfocus();
@@ -525,6 +568,7 @@ class _MainScreenState extends State<MainScreen> {
     if (_loading) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
+    // رسالة تعذّر تحميل البيانات
     if (_loadFailed) {
       return Scaffold(
         body: Center(
@@ -547,6 +591,7 @@ class _MainScreenState extends State<MainScreen> {
         ),
       );
     }
+    // أول استخدام: طلب اسم المتجر
     if (_storeName.isEmpty) {
       return StoreProfileScreen(
         initialName: null,
@@ -564,6 +609,7 @@ class _MainScreenState extends State<MainScreen> {
       child: AbsorbPointer(
         absorbing: _busy,
         child: Scaffold(
+          // الشريط العلوي: شعار المتجر واسمه
           appBar: AppBar(
             toolbarHeight: AppSpacing.appBarHeight,
             titleSpacing: AppSpacing.pageHorizontal,
@@ -598,6 +644,7 @@ class _MainScreenState extends State<MainScreen> {
                   ),
             actions: [
               if (_currentIndex == 0) ...[
+                // زر إضافة عميل
                 IconButton(
                   tooltip: 'إضافة عميل',
                   onPressed: _addCustomer,
@@ -611,6 +658,7 @@ class _MainScreenState extends State<MainScreen> {
             index: _currentIndex,
             sizing: StackFit.expand,
             children: [
+              // الشاشة الرئيسية
               HomeScreen(
                 totalDebt: _repository.totalDebt,
                 todaySales: _todaySales,
@@ -619,12 +667,14 @@ class _MainScreenState extends State<MainScreen> {
                 onVoiceTap: _openVoiceScreen,
                 onManualTap: _openTransactionScreen,
               ),
+              // شاشة العملاء
               CustomersScreen(
                 key: ValueKey('$_restoreCount-${activeCustomers.length}'),
                 customers: activeCustomers,
                 onCustomerTap: _openCustomerDetails,
                 onAddCustomer: _addCustomer,
               ),
+              // شاشة الإعدادات
               SettingsScreen(
                 storeName: _storeName,
                 onProfileTap: _editStoreProfile,
@@ -639,6 +689,7 @@ class _MainScreenState extends State<MainScreen> {
               ),
             ],
           ),
+          // شريط التنقل السفلي
           bottomNavigationBar: AppBottomNavigationBar(
             currentIndex: _currentIndex,
             onTabSelected: _selectTab,

@@ -6,6 +6,7 @@ import '../../core/theme/app_text_styles.dart';
 import '../../core/utils/name_formatter.dart';
 import '../../components/common/custom_text.dart';
 
+// شاشة الإعدادات
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({
     super.key,
@@ -38,6 +39,7 @@ class SettingsScreen extends StatelessWidget {
     return 'حسب إعداد الجهاز';
   }
 
+  // قائمة اختيار المظهر
   Future<void> _chooseTheme(BuildContext context) async {
     final mode = await showModalBottomSheet<ThemeMode>(
       context: context,
@@ -86,6 +88,7 @@ class SettingsScreen extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(AppSpacing.pageHorizontal),
       children: [
+        // ملف المتجر
         Card(
           child: ListTile(
             contentPadding: const EdgeInsets.symmetric(
@@ -110,33 +113,39 @@ class SettingsScreen extends StatelessWidget {
           ),
         ),
         const Gap(20),
+        // قسم إدارة التطبيق
         _SettingsSection(
           title: 'إدارة التطبيق',
           children: [
+            // زر كل المعاملات
             _SettingsTile(
               icon: Icons.receipt_long_outlined,
               title: 'كل المعاملات',
               subtitle: 'عرض سجل المعاملات وتعديلها',
               onTap: onTransactionsTap,
             ),
+            // زر كشف المبيعات
             _SettingsTile(
               icon: Icons.bar_chart_rounded,
               title: 'كشف المبيعات',
               subtitle: 'عرض المبيعات حسب اليوم أو الشهر',
               onTap: onSalesReportTap,
             ),
+            // زر قائمة العملاء
             _SettingsTile(
               icon: Icons.people_outline_rounded,
               title: 'قائمة العملاء',
               subtitle: 'عرض العملاء وتعديل بياناتهم',
               onTap: onCustomersTap,
             ),
+            // زر أرشيف العملاء
             _SettingsTile(
               icon: Icons.inventory_2_outlined,
               title: 'أرشيف العملاء',
               subtitle: 'عرض العملاء المؤرشفين واستعادتهم',
               onTap: onArchiveTap,
             ),
+            // زر النسخ الاحتياطي
             _SettingsTile(
               icon: Icons.backup_outlined,
               title: 'النسخ الاحتياطي',
@@ -146,6 +155,7 @@ class SettingsScreen extends StatelessWidget {
           ],
         ),
         const Gap(16),
+        // قسم المظهر
         _SettingsSection(
           title: 'المظهر',
           children: [
@@ -158,6 +168,7 @@ class SettingsScreen extends StatelessWidget {
           ],
         ),
         const Gap(16),
+        // قسم حذف البيانات
         _SettingsSection(
           title: 'حذف البيانات',
           children: [
@@ -175,6 +186,7 @@ class SettingsScreen extends StatelessWidget {
   }
 }
 
+// خيار واحد من خيارات المظهر
 class _ThemeOption extends StatelessWidget {
   const _ThemeOption({
     required this.title,
@@ -199,6 +211,7 @@ class _ThemeOption extends StatelessWidget {
   }
 }
 
+// قسم في الإعدادات
 class _SettingsSection extends StatelessWidget {
   const _SettingsSection({required this.title, required this.children});
 
@@ -225,6 +238,7 @@ class _SettingsSection extends StatelessWidget {
   }
 }
 
+// زر داخل قسم الإعدادات
 class _SettingsTile extends StatelessWidget {
   const _SettingsTile({
     required this.icon,

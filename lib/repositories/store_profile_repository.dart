@@ -1,5 +1,6 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
+// حفظ اسم المتجر على الجهاز
 class StoreProfileRepository {
   static const _storeNameKey = 'storeName';
 

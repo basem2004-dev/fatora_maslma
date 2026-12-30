@@ -6,12 +6,13 @@ import '../../models/voice_parse_result.dart';
 import '../common/custom_button.dart';
 import '../common/custom_text.dart';
 
+// نافذة انتظار تحليل المعاملة
 class VoiceParseDialog extends StatefulWidget {
   const VoiceParseDialog({super.key, required this.parsing});
 
   final Future<VoiceParseResult> parsing;
 
-  // يرجع null إذا اختار المستخدم المتابعة يدويًا قبل وصول النتيجة.
+  // ترجع null إذا اختار المستخدم المتابعة يدويًا
   static Future<VoiceParseResult?> show(
     BuildContext context,
     Future<VoiceParseResult> parsing,
@@ -34,9 +35,9 @@ class _VoiceParseDialogState extends State<VoiceParseDialog> {
     _waitForResult();
   }
 
+  // إغلاق النافذة عند وصول النتيجة
   Future<void> _waitForResult() async {
     final result = await widget.parsing;
-    // قد تصل النتيجة أثناء إغلاق النافذة، فلا نغلق الشاشة التي تحتها.
     if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
     Navigator.pop(context, result);
   }
@@ -58,6 +59,7 @@ class _VoiceParseDialogState extends State<VoiceParseDialog> {
               textAlign: TextAlign.center,
             ),
             const Gap(28),
+            // زر المتابعة يدويًا
             CustomButton(
               width: 193,
               text: 'المتابعة يدويًا',

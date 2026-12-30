@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+// شريط التنقل السفلي: الرئيسية والعملاء والإعدادات
 class AppBottomNavigationBar extends StatelessWidget {
   const AppBottomNavigationBar({
     super.key,

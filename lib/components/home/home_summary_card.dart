@@ -5,6 +5,7 @@ import '../../core/theme/app_text_styles.dart';
 import '../common/custom_text.dart';
 import 'home_card_surface.dart';
 
+// بطاقة المبيعات أو الديون في الشاشة الرئيسية
 class HomeSummaryCard extends StatelessWidget {
   const HomeSummaryCard({
     super.key,

@@ -8,6 +8,7 @@ import '../common/custom_text.dart';
 import 'home_card_surface.dart';
 import 'recent_transaction_row.dart';
 
+// عرض آخر 3 معاملات في الشاشة الرئيسية
 class RecentTransactions extends StatelessWidget {
   const RecentTransactions({
     super.key,
@@ -40,6 +41,7 @@ class RecentTransactions extends StatelessWidget {
               ],
             ),
             const Gap(14),
+            // رسالة تعذّر التحميل وزر إعادة المحاولة
             if (onRetry != null) ...[
               const CustomText(
                 text: 'تعذّر تحميل المعاملات',

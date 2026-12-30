@@ -11,6 +11,7 @@ import '../common/empty_state.dart';
 import 'customer_card.dart';
 import 'customer_search_field.dart';
 
+// قائمة اختيار العميل عند تسجيل معاملة
 class CustomerPickerSheet extends StatefulWidget {
   const CustomerPickerSheet({
     super.key,
@@ -28,6 +29,7 @@ class CustomerPickerSheet extends StatefulWidget {
 class _CustomerPickerSheetState extends State<CustomerPickerSheet> {
   String _query = '';
 
+  // إضافة عميل جديد واختياره مباشرة
   Future<void> _addCustomer() async {
     FocusScope.of(context).unfocus();
     final customer = await widget.onAddCustomer();
@@ -85,6 +87,7 @@ class _CustomerPickerSheetState extends State<CustomerPickerSheet> {
                         ],
                       ),
                       const Gap(8),
+                      // خانة البحث
                       CustomerSearchField(
                         hint: 'ابحث بالاسم',
                         onChanged: (value) =>
@@ -94,6 +97,7 @@ class _CustomerPickerSheetState extends State<CustomerPickerSheet> {
                   ),
                 ),
               ),
+              // لا توجد نتيجة: زر إضافة عميل جديد
               if (results.isEmpty)
                 SliverFillRemaining(
                   hasScrollBody: false,
@@ -111,6 +115,7 @@ class _CustomerPickerSheetState extends State<CustomerPickerSheet> {
                   ),
                 )
               else
+                // قائمة العملاء
                 SliverPadding(
                   padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
                   sliver: SliverList.separated(
