@@ -1,17 +1,18 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:fatora/components/customer/customer_card.dart';
 import 'package:fatora/components/customer/customer_match_dialog.dart';
 import 'package:fatora/components/transaction/transaction_type_selector.dart';
 import 'package:fatora/components/transaction/voice_parse_dialog.dart';
+import 'package:fatora/core/network/voice_parser.dart';
 import 'package:fatora/core/theme/app_theme.dart';
 import 'package:fatora/core/utils/name_formatter.dart';
 import 'package:fatora/models/transaction_type.dart';
-import 'package:fatora/models/voice_parse_result.dart';
-import 'package:fatora/repositories/fatora_repository.dart';
 import 'package:fatora/screens/main/main_screen.dart';
 import 'package:fatora/screens/transactions/record_transaction_screen.dart';
 import 'package:fatora/screens/transactions/voice_transaction_screen.dart';
+import 'package:firebase_ai/firebase_ai.dart' show QuotaExceeded;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -21,24 +22,24 @@ import 'package:shared_preferences/shared_preferences.dart';
 const channel = MethodChannel('fatora/room');
 const words = 'سجل على خالد 35 شيكل سكر';
 
-// يمثّل التحليل في Kotlin: يحفظ ما أُرسل إليه، ولا يرد إلا عند استدعاء reply.
-class FakeParser {
-  final requests = <Object?>[];
-  final _response = Completer<Map>();
+// يحفظ ما أُرسل إلى Gemini، ولا يرد إلا عند استدعاء reply.
+class FakeGemini {
+  final requests = <String>[];
+  final _response = Completer<String?>();
 
-  Future<Map> parse(MethodCall call) {
-    requests.add(call.arguments);
+  Future<String?> ask(String text) {
+    requests.add(text);
     return _response.future;
   }
 
-  void reply(Map body) => _response.complete(body);
+  void reply(Map body) => _response.complete(jsonEncode(body));
 
   void fail(Object error) => _response.completeError(error);
 }
 
 Map<String, Object?> result({
   String? type = 'debt',
-  int? amount = 3500,
+  String? amount = '35',
   String? customerName = 'خالد',
 }) {
   return {
@@ -55,14 +56,13 @@ void main() {
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
   final form = find.byType(RecordTransactionScreen);
   final waiting = find.byType(VoiceParseDialog);
-  late FakeParser parser;
+  late FakeGemini gemini;
   late List<MethodCall> saved;
 
   setUp(() {
     saved = [];
     messenger.setMockMethodCallHandler(channel, (call) async {
       if (call.method == 'allTransactions') return [];
-      if (call.method == 'parseVoice') return parser.parse(call);
       if (call.method != 'load') saved.add(call);
       return {
         'customers': [
@@ -92,7 +92,7 @@ void main() {
 
   // نغلق شاشة الصوت بالنص مباشرة لأن الميكروفون غير متاح في الاختبار.
   Future<void> speak(WidgetTester tester, String? text) async {
-    parser = FakeParser();
+    gemini = FakeGemini();
     SharedPreferences.setMockInitialValues({'storeName': 'متجر الاختبار'});
     tester.view.physicalSize = const Size(393, 852);
     tester.view.devicePixelRatio = 1;
@@ -103,7 +103,7 @@ void main() {
         supportedLocales: const [Locale('ar')],
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
         theme: AppTheme.lightTheme,
-        home: const MainScreen(),
+        home: MainScreen(voiceParser: VoiceParser(askModel: gemini.ask)),
       ),
     );
     await tester.pumpAndSettle();
@@ -131,13 +131,13 @@ void main() {
       .widget<TransactionTypeSelector>(find.byType(TransactionTypeSelector))
       .selectedType;
 
-  testWidgets('التسجيل اليدوي يفتح النموذج فورًا دون طلب التحليل', (
+  testWidgets('التسجيل اليدوي يفتح النموذج فورًا دون الاتصال بـ Gemini', (
     tester,
   ) async {
     await speak(tester, '');
     expect(form, findsOneWidget);
     expect(waiting, findsNothing);
-    expect(parser.requests, isEmpty);
+    expect(gemini.requests, isEmpty);
     expect(selectedType(tester), TransactionType.debt);
     expect(find.textContaining('تعذّر تحليل'), findsNothing);
   });
@@ -157,7 +157,7 @@ void main() {
   testWidgets('إلغاء شاشة الصوت لا يفتح النموذج', (tester) async {
     await speak(tester, null);
     expect(form, findsNothing);
-    expect(parser.requests, isEmpty);
+    expect(gemini.requests, isEmpty);
   });
 
   testWidgets('يظهر الانتظار ثم تُعبّأ البيانات ويمكن تغيير العميل', (
@@ -168,11 +168,9 @@ void main() {
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
     expect(form, findsNothing);
     // تُرسل الجملة وحدها دون قائمة العملاء.
-    expect(parser.requests, [
-      {'text': words},
-    ]);
+    expect(gemini.requests, [words]);
 
-    parser.reply(result(type: 'payment', customerName: 'احمد'));
+    gemini.reply(result(type: 'payment', customerName: 'احمد'));
     await tester.pumpAndSettle();
     expect(waiting, findsNothing);
     expect(form, findsOneWidget);
@@ -194,7 +192,7 @@ void main() {
       await tester.tap(find.text('المتابعة يدويًا'));
       await tester.pump();
       // الرد يصل أثناء إغلاق نافذة الانتظار.
-      parser.reply(result(customerName: 'أحمد'));
+      gemini.reply(result(customerName: 'أحمد'));
       await tester.pumpAndSettle();
       expect(waiting, findsNothing);
       expect(form, findsOneWidget);
@@ -204,7 +202,7 @@ void main() {
 
   testWidgets('اسم العميل غير المسجّل يظهر ويُعبّأ عند إضافته', (tester) async {
     await speak(tester, words);
-    parser.reply(result());
+    gemini.reply(result());
     await tester.pumpAndSettle();
     expect(find.textContaining('اسم العميل في التسجيل: خالد'), findsOneWidget);
 
@@ -218,7 +216,7 @@ void main() {
 
   testWidgets('إذا لم يُعرف اسم العميل يبقى الكلام كاملًا', (tester) async {
     await speak(tester, words);
-    parser.reply(result(customerName: null));
+    gemini.reply(result(customerName: null));
     await tester.pumpAndSettle();
     expect(find.text(words), findsOneWidget);
     expect(find.text('35'), findsOneWidget);
@@ -226,7 +224,7 @@ void main() {
 
   testWidgets('النوع غير الواضح لا يصبح دينًا ويجب اختياره', (tester) async {
     await speak(tester, words);
-    parser.reply(result(type: null, customerName: 'أحمد'));
+    gemini.reply(result(type: null, customerName: 'أحمد'));
     await tester.pumpAndSettle();
     expect(selectedType(tester), isNull);
     expect(find.text('أكمل ما لم يتضح: نوع المعاملة.'), findsOneWidget);
@@ -242,7 +240,7 @@ void main() {
 
   testWidgets('العميل المؤرشف لا يُختار تلقائيًا', (tester) async {
     await speak(tester, words);
-    parser.reply(result(customerName: 'قديم'));
+    gemini.reply(result(customerName: 'قديم'));
     await tester.pumpAndSettle();
     expect(find.byType(CustomerMatchDialog), findsNothing);
     expect(find.text('اختر العميل'), findsOneWidget);
@@ -251,7 +249,7 @@ void main() {
 
   testWidgets('إذا تكرر الاسم يختار المستخدم بين العملاء', (tester) async {
     await speak(tester, words);
-    parser.reply(result(customerName: 'ليلى'));
+    gemini.reply(result(customerName: 'ليلى'));
     await tester.pumpAndSettle();
     expect(find.byType(CustomerMatchDialog), findsOneWidget);
     expect(find.byType(CustomerCard), findsNWidgets(2));
@@ -278,7 +276,7 @@ void main() {
     for (final MapEntry(key: name, value: ids) in expected.entries) {
       await tester.pumpWidget(const SizedBox());
       await speak(tester, words);
-      parser.reply(result(customerName: name));
+      gemini.reply(result(customerName: name));
       await tester.pumpAndSettle();
       expect(find.text('الاسم في التسجيل: $name'), findsOneWidget);
       final cards = tester.widgetList<CustomerCard>(find.byType(CustomerCard));
@@ -293,7 +291,7 @@ void main() {
 
   testWidgets('الاسم الكامل يُختار مباشرة دون نافذة', (tester) async {
     await speak(tester, words);
-    parser.reply(result(customerName: 'محمود علي'));
+    gemini.reply(result(customerName: 'محمود علي'));
     await tester.pumpAndSettle();
     expect(find.byType(CustomerMatchDialog), findsNothing);
     final screen = tester.widget<RecordTransactionScreen>(form);
@@ -304,7 +302,7 @@ void main() {
     tester,
   ) async {
     await speak(tester, words);
-    parser.reply(result(customerName: 'ليلى'));
+    gemini.reply(result(customerName: 'ليلى'));
     await tester.pumpAndSettle();
     await tap(tester, 'عميل آخر');
     expect(find.text('اختر العميل'), findsOneWidget);
@@ -316,12 +314,7 @@ void main() {
     tester,
   ) async {
     await speak(tester, words);
-    parser.fail(
-      PlatformException(
-        code: 'parseVoice',
-        message: 'وصلت خدمة التحليل إلى حدّها المجاني. أكمل البيانات يدويًا.',
-      ),
-    );
+    gemini.fail(QuotaExceeded('quota'));
     await tester.pumpAndSettle();
     expect(find.textContaining('حدّها المجاني'), findsOneWidget);
     expect(find.text(words), findsOneWidget);
@@ -332,24 +325,45 @@ void main() {
     tester,
   ) async {
     await speak(tester, words);
-    parser.fail(PlatformException(code: 'parseVoice'));
+    gemini.fail(Exception('offline'));
     await tester.pumpAndSettle();
     expect(find.textContaining('تعذّر تحليل المعاملة'), findsOneWidget);
     expect(find.text(words), findsOneWidget);
   });
 
-  test('المبلغ يصل بالأغورات ويُعرض بالشيكل', () {
-    const expected = {2050: '20.50', 3500: '35', null: null};
+  testWidgets('تأخر الرد لا يعلّق التطبيق', (tester) async {
+    await speak(tester, words);
+    await tester.pump(const Duration(seconds: 20));
+    await tester.pumpAndSettle();
+    expect(waiting, findsNothing);
+    expect(form, findsOneWidget);
+    expect(find.textContaining('تعذّر تحليل المعاملة'), findsOneWidget);
+  });
+
+  test('المبلغ غير الصالح يبقى فارغًا والصالح يُنسّق', () async {
+    const expected = {
+      '20.50': '20.50',
+      '35.00': '35',
+      '٣٥': '35',
+      '0': null,
+      '-5': null,
+      '35 شيكل': null,
+      null: null,
+    };
     for (final MapEntry(key: amount, value: shown) in expected.entries) {
-      final parsed = VoiceParseResult.fromMap(result(amount: amount));
-      expect(parsed.amount, shown, reason: '$amount');
+      final parser = VoiceParser(
+        askModel: (_) async => jsonEncode(result(amount: amount)),
+      );
+      expect((await parser.parse(words)).amount, shown, reason: '$amount');
     }
   });
 
-  test('خارج أندرويد يرجع التحليل رسالة بدل خطأ', () async {
-    messenger.setMockMethodCallHandler(channel, null);
-    final parsed = await FatoraRepository().parseVoice(words);
-    expect(parsed.message, startsWith('تعذّر تحليل المعاملة'));
+  test('الرد غير المفهوم يرجع رسالة بدل خطأ', () async {
+    for (final reply in [null, '', 'كلام', '[]', '{"amount": 35}']) {
+      final parsed = await VoiceParser(askModel: (_) async => reply)
+          .parse(words);
+      expect(parsed.message, startsWith('تعذّر تحليل المعاملة'));
+    }
   });
 
   test('مقارنة الأسماء لا تتأثر بشكل الحروف', () {

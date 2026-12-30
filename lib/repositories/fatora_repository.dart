@@ -7,7 +7,6 @@ import '../models/recent_transaction.dart';
 import '../models/transaction_entry.dart';
 import '../models/transaction_model.dart';
 import '../models/transaction_type.dart';
-import '../models/voice_parse_result.dart';
 
 // التعامل مع قاعدة البيانات المحفوظة على الجهاز
 class FatoraRepository {
@@ -214,22 +213,6 @@ class FatoraRepository {
     }
     final index = customers.indexWhere((item) => item.id == customer.id);
     customers[index] = customer.withHistory(history);
-  }
-
-  // تحليل كلام المستخدم، وعند الفشل تظهر رسالة ويكمل المستخدم يدويًا
-  Future<VoiceParseResult> parseVoice(String text) async {
-    try {
-      final data = await _channel.invokeMapMethod<String, dynamic>(
-        'parseVoice',
-        {'text': text},
-      );
-      return VoiceParseResult.fromMap(data!);
-    } catch (error) {
-      final reason = error is PlatformException ? error.message : null;
-      return VoiceParseResult(
-        message: reason ?? 'تعذّر تحليل المعاملة. أكمل البيانات يدويًا.',
-      );
-    }
   }
 
   // إضافة معاملة

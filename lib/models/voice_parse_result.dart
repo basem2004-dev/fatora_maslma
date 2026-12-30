@@ -19,8 +19,8 @@ class VoiceParseResult {
 
   factory VoiceParseResult.fromMap(Map data) {
     final type = TransactionType.values.asNameMap()[data['type']];
-    final agorot = data['amount'] as int?;
-    final amount = agorot == null ? null : Shekel.format(agorot);
+    final agorot = Shekel.parse(data['amount'] as String? ?? '');
+    final amount = agorot == null || agorot == 0 ? null : Shekel.format(agorot);
     // البيانات التي لم تُفهم من الكلام
     final missing = [
       if (type == null) 'نوع المعاملة',
@@ -30,9 +30,14 @@ class VoiceParseResult {
     return VoiceParseResult(
       type: type,
       amount: amount,
-      customerName: data['customerName'] as String?,
-      product: data['product'] as String?,
+      customerName: _text(data['customerName']),
+      product: _text(data['product']),
       message: missing.isEmpty ? '' : 'أكمل ما لم يتضح: ${missing.join('، ')}.',
     );
+  }
+
+  static String? _text(Object? value) {
+    final text = (value as String?)?.trim() ?? '';
+    return text.isEmpty ? null : text;
   }
 }

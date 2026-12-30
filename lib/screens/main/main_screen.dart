@@ -11,6 +11,7 @@ import '../../components/common/feedback_snack_bar.dart';
 import '../../components/customer/customer_match_dialog.dart';
 import '../../components/customer/restore_customer_dialog.dart';
 import '../../components/transaction/voice_parse_dialog.dart';
+import '../../core/network/voice_parser.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../core/utils/name_formatter.dart';
@@ -45,10 +46,12 @@ class MainScreen extends StatefulWidget {
     super.key,
     this.themeMode = ThemeMode.system,
     this.onThemeModeChanged = _ignoreThemeMode,
+    this.voiceParser = const VoiceParser(),
   });
 
   final ThemeMode themeMode;
   final ValueChanged<ThemeMode> onThemeModeChanged;
+  final VoiceParser voiceParser;
 
   @override
   State<MainScreen> createState() => _MainScreenState();
@@ -251,7 +254,7 @@ class _MainScreenState extends State<MainScreen> {
     // تحليل الكلام لاستخراج العميل والمبلغ والنوع
     final result = await VoiceParseDialog.show(
       context,
-      _repository.parseVoice(transcript),
+      widget.voiceParser.parse(transcript),
     );
     if (!mounted) return;
     // البحث عن العميل بالاسم الذي ذُكر في التسجيل
