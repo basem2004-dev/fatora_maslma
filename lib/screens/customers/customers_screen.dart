@@ -8,6 +8,7 @@ import '../../components/customer/customer_card.dart';
 import '../../components/customer/customer_search_field.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_text_styles.dart';
+import '../../core/utils/name_formatter.dart';
 import '../../models/customer_model.dart';
 
 // شاشة العملاء
@@ -38,7 +39,10 @@ class _CustomersScreenState extends State<CustomersScreen> {
     final customers = _query.isEmpty
         ? widget.customers
         : widget.customers
-              .where((customer) => customer.name.toLowerCase().contains(_query))
+              .where(
+                (customer) =>
+                    NameFormatter.normalize(customer.name).contains(_query),
+              )
               .toList();
     final searching = _query.isNotEmpty;
     final colors = Theme.of(context).colorScheme;
@@ -59,7 +63,7 @@ class _CustomersScreenState extends State<CustomersScreen> {
                 // خانة البحث عن عميل
                 child: CustomerSearchField(
                   onChanged: (value) =>
-                      setState(() => _query = value.trim().toLowerCase()),
+                      setState(() => _query = NameFormatter.normalize(value)),
                 ),
               ),
             ),

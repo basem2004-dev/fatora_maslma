@@ -4,6 +4,7 @@ import 'package:gap/gap.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_text_styles.dart';
+import '../../core/utils/name_formatter.dart';
 import '../../models/customer_model.dart';
 import '../common/custom_button.dart';
 import '../common/custom_text.dart';
@@ -40,7 +41,9 @@ class _CustomerPickerSheetState extends State<CustomerPickerSheet> {
   @override
   Widget build(BuildContext context) {
     final results = widget.customers
-        .where((customer) => customer.name.toLowerCase().contains(_query))
+        .where(
+          (customer) => NameFormatter.normalize(customer.name).contains(_query),
+        )
         .toList();
 
     return Padding(
@@ -90,8 +93,9 @@ class _CustomerPickerSheetState extends State<CustomerPickerSheet> {
                       // خانة البحث
                       CustomerSearchField(
                         hint: 'ابحث بالاسم',
-                        onChanged: (value) =>
-                            setState(() => _query = value.trim().toLowerCase()),
+                        onChanged: (value) => setState(
+                          () => _query = NameFormatter.normalize(value),
+                        ),
                       ),
                     ],
                   ),

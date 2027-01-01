@@ -260,15 +260,20 @@ class _MainScreenState extends State<MainScreen> {
     final name = NameFormatter.normalize(spokenName);
     final same = <CustomerModel>[];
     final close = <CustomerModel>[];
+    final similar = <CustomerModel>[];
     for (final item in _activeCustomers) {
       final itemName = NameFormatter.normalize(item.name);
       if (itemName == name) {
         same.add(item);
-      } else if (itemName.startsWith('$name ')) {
-        // «أحمد» قريب من «أحمد علي»، وليس من «أبو أحمد»
+      } else if (NameFormatter.includes(itemName, name)) {
+        // «أحمد» قريب من «أحمد علي» و«أبو أحمد»
         close.add(item);
+      } else if (NameFormatter.isSimilar(itemName, name)) {
+        similar.add(item);
       }
     }
+    // إذا لم يُسجَّل الاسم نفسه نعرض الأسماء المشابهة أيضًا
+    if (same.isEmpty) close.addAll(similar);
     // إذا وُجد أكثر من اسم متشابه يختار المستخدم بينهم
     var customer = same.firstOrNull;
     if (same.length > 1 || close.isNotEmpty) {
